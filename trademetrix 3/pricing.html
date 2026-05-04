@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeMetrix — Pricing Plans</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080f;--bg2:#0b0c17;--bg3:#0f1020;
+  --card:#111220;--card2:#181928;--card3:#1e2035;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --teal:#00d4aa;--teal2:#00f0c0;--teal-dim:rgba(0,212,170,0.1);
+  --blue:#4f8fff;--purple:#a855f7;--red:#ff4d6a;
+  --amber:#ffb830;--green:#22c55e;
+  --text:#e4e7f0;--text2:#7e8494;--text3:#3c4055;
+  --gold:#f59e0b;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;overflow-x:hidden;}
+
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 700px 400px at 15% 30%,rgba(0,212,170,0.04) 0%,transparent 70%),
+    radial-gradient(ellipse 500px 300px at 85% 70%,rgba(79,143,255,0.04) 0%,transparent 70%),
+    repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(255,255,255,0.008) 60px,rgba(255,255,255,0.008) 61px),
+    repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(255,255,255,0.008) 60px,rgba(255,255,255,0.008) 61px);}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;height:62px;
+  background:rgba(7,8,15,0.94);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 36px;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-icon{width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#000;}
+.logo-name{font-size:16px;font-weight:800;color:var(--text);}
+.nav-links{display:flex;gap:28px;list-style:none;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--text2);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a.active{color:var(--teal);}
+.nav-cta{font-size:13px;font-weight:700;padding:8px 20px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--teal),var(--blue));color:#000;transition:all .2s;text-decoration:none;}
+.nav-cta:hover{opacity:.9;transform:translateY(-1px);}
+
+/* HERO */
+.hero{position:relative;z-index:1;padding:80px 36px 56px;text-align:center;max-width:860px;margin:0 auto;}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.22);
+  padding:6px 16px;border-radius:100px;margin-bottom:22px;
+  font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;}
+.hero-h1{font-size:54px;font-weight:900;letter-spacing:-2px;line-height:1.06;margin-bottom:16px;}
+.hero-h1 .g{background:linear-gradient(135deg,var(--teal),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:17px;color:var(--text2);max-width:520px;margin:0 auto 32px;line-height:1.7;}
+
+/* BILLING TOGGLE */
+.billing-toggle{display:inline-flex;align-items:center;gap:0;
+  background:var(--card);border:1px solid var(--border2);border-radius:12px;
+  padding:4px;margin-bottom:56px;}
+.toggle-btn{font-family:var(--mono);font-size:11px;letter-spacing:1px;font-weight:600;
+  padding:8px 22px;border-radius:9px;border:none;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.toggle-btn.active{background:linear-gradient(135deg,var(--teal),var(--blue));color:#000;}
+.toggle-btn:not(.active){background:transparent;color:var(--text2);}
+.save-badge{font-family:var(--mono);font-size:9px;letter-spacing:1px;
+  background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.2);
+  padding:2px 8px;border-radius:100px;margin-left:6px;text-transform:uppercase;}
+
+/* PLANS GRID */
+.plans-section{position:relative;z-index:1;padding:0 36px 80px;max-width:1100px;margin:0 auto;}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;}
+
+/* Plan card */
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:28px;position:relative;overflow:hidden;transition:all .28s;}
+.plan-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.plan-card.featured{border-color:rgba(0,212,170,0.35);background:linear-gradient(160deg,rgba(0,212,170,0.05),var(--card));}
+.plan-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--teal),var(--blue));}
+.plan-popular{position:absolute;top:20px;right:20px;
+  font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--teal),var(--blue));color:#000;font-weight:800;
+  padding:4px 12px;border-radius:100px;}
+.plan-name{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:10px;}
+.plan-price{font-size:42px;font-weight:900;letter-spacing:-1.5px;line-height:1;margin-bottom:4px;}
+.plan-price sup{font-size:20px;font-weight:700;vertical-align:super;letter-spacing:0;}
+.plan-period{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;}
+.plan-annual{font-family:var(--mono);font-size:10px;color:var(--green);margin-bottom:20px;min-height:16px;}
+.plan-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:22px;
+  padding-bottom:22px;border-bottom:1px solid var(--border);}
+.plan-features{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.pf{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text2);}
+.pf-check{width:18px;height:18px;border-radius:5px;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:10px;}
+.pf-check.yes{background:rgba(0,212,170,0.12);color:var(--teal);}
+.pf-check.no{background:rgba(255,255,255,0.04);color:var(--text3);}
+.pf-text.muted{color:var(--text3);}
+.plan-btn{width:100%;padding:13px;border-radius:11px;border:none;cursor:pointer;
+  font-size:14px;font-weight:800;transition:all .2s;letter-spacing:.3px;}
+.plan-btn.primary{background:linear-gradient(135deg,var(--teal),var(--blue));color:#000;}
+.plan-btn.primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,170,0.25);}
+.plan-btn.ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.plan-btn.ghost:hover{border-color:var(--teal);color:var(--teal);}
+.plan-trial{text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:10px;}
+
+/* COMPARE TABLE */
+.compare-section{position:relative;z-index:1;padding:0 36px 80px;max-width:1100px;margin:0 auto;}
+.compare-header{text-align:center;margin-bottom:40px;}
+.section-tag{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:8px;}
+.section-title{font-size:32px;font-weight:900;letter-spacing:-.5px;}
+.section-title .g{background:linear-gradient(135deg,var(--teal),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+.compare-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);}
+.compare-table th{padding:16px 20px;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text3);text-align:center;border-bottom:1px solid var(--border);background:var(--card2);}
+.compare-table th:first-child{text-align:left;}
+.compare-table th.featured-col{color:var(--teal);}
+.compare-table td{padding:14px 20px;font-size:13px;color:var(--text2);text-align:center;
+  border-bottom:1px solid var(--border);}
+.compare-table td:first-child{text-align:left;font-weight:500;color:var(--text);}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table tr:nth-child(even) td{background:rgba(255,255,255,0.01);}
+.compare-table .featured-col{background:rgba(0,212,170,0.03);}
+.ct-yes{color:var(--teal);font-size:16px;}
+.ct-no{color:var(--text3);font-size:16px;}
+.ct-val{font-family:var(--mono);font-size:12px;color:var(--text);}
+.ct-val.accent{color:var(--teal);}
+.cat-row td{background:var(--bg3) !important;font-family:var(--mono);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:10px 20px;}
+
+/* FAQ */
+.faq-section{position:relative;z-index:1;padding:0 36px 80px;max-width:760px;margin:0 auto;}
+.faq-item{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:all .2s;}
+.faq-item.open{border-color:rgba(0,212,170,0.25);}
+.faq-q{padding:18px 20px;font-size:14px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);transition:background .2s;}
+.faq-q:hover{background:var(--card2);}
+.faq-icon{font-family:var(--mono);font-size:16px;color:var(--teal);transition:transform .3s;flex-shrink:0;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;background:var(--card);}
+.faq-item.open .faq-a{max-height:200px;}
+.faq-a-inner{padding:0 20px 18px;font-size:13px;color:var(--text2);line-height:1.8;}
+
+/* GUARANTEE */
+.guarantee-section{position:relative;z-index:1;padding:0 36px 80px;max-width:900px;margin:0 auto;}
+.guarantee-card{background:linear-gradient(135deg,rgba(0,212,170,0.06),rgba(79,143,255,0.06));
+  border:1px solid rgba(0,212,170,0.2);border-radius:20px;padding:40px;
+  display:flex;align-items:center;gap:32px;flex-wrap:wrap;}
+.guarantee-icon{font-size:52px;flex-shrink:0;}
+.guarantee-title{font-size:24px;font-weight:900;margin-bottom:8px;letter-spacing:-.5px;}
+.guarantee-desc{font-size:14px;color:var(--text2);line-height:1.7;max-width:500px;}
+.guarantee-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.g-badge{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  padding:5px 14px;border-radius:100px;border:1px solid rgba(0,212,170,0.2);
+  color:var(--teal);background:rgba(0,212,170,0.06);}
+
+/* FOOTER */
+footer{position:relative;z-index:1;background:var(--bg2);border-top:1px solid var(--border);
+  padding:40px 36px;text-align:center;}
+.footer-logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px;}
+.footer-links{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:16px 0;}
+.footer-links a{font-size:12px;color:var(--text3);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--teal);}
+.footer-note{font-size:11px;color:var(--text3);}
+
+@media(max-width:900px){
+  .plans-grid{grid-template-columns:1fr;}
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .hero{padding:60px 20px 40px;}
+  .hero-h1{font-size:36px;}
+  .plans-section,.compare-section,.faq-section,.guarantee-section{padding-left:20px;padding-right:20px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">TM</div>
+    <span class="logo-name">TradeMetrix</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Learn Algo</a></li>
+    <li><a href="#">Features</a></li>
+    <li><a href="#">Strategies</a></li>
+    <li><a href="#" class="active">Pricing</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="trademetrix-academy-platform.html">Academy</a></li>
+  </ul>
+  <a href="#" class="nav-cta">🚀 Start Free Trial</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-chip">Simple, transparent pricing</div>
+  <h1 class="hero-h1">Choose Your<br><span class="g">Trading Edge</span></h1>
+  <p class="hero-sub">1-day free trial on all plans. No credit card required. Cancel anytime. Hamesha transparent pricing — koi hidden charges nahi.</p>
+  <div class="billing-toggle">
+    <button class="toggle-btn active" id="monthlyBtn" onclick="setBilling('monthly')">Monthly</button>
+    <button class="toggle-btn" id="annualBtn" onclick="setBilling('annual')">Annual <span class="save-badge">Save 30%</span></button>
+  </div>
+</div>
+
+<!-- PLANS -->
+<div class="plans-section">
+  <div class="plans-grid">
+
+    <!-- STARTER -->
+    <div class="plan-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>₹</sup><span id="p1">999</span></div>
+      <div class="plan-period">per month</div>
+      <div class="plan-annual" id="a1"></div>
+      <div class="plan-desc">Intraday traders ke liye jo NIFTY aur BANKNIFTY pe signals chahiye. Beginners ke liye perfect starting point.</div>
+      <div class="plan-features">
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">NIFTY &amp; BANKNIFTY signals</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Real-time TradingView alerts</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Entry, SL, T1, T2 levels</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Telegram notifications</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Academy — 3 free courses</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Email support</span></div>
+        <div class="pf"><div class="pf-check no">—</div><span class="pf-text muted">SMC deep analysis</span></div>
+        <div class="pf"><div class="pf-check no">—</div><span class="pf-text muted">Webhook / broker API</span></div>
+        <div class="pf"><div class="pf-check no">—</div><span class="pf-text muted">Options signals</span></div>
+        <div class="pf"><div class="pf-check no">—</div><span class="pf-text muted">Custom strategy settings</span></div>
+      </div>
+      <button class="plan-btn ghost" onclick="startTrial('Starter')">Start Free Trial →</button>
+      <div class="plan-trial">1-day free · No card required</div>
+    </div>
+
+    <!-- PRO (FEATURED) -->
+    <div class="plan-card featured">
+      <div class="plan-popular">Most Popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>₹</sup><span id="p2">2,499</span></div>
+      <div class="plan-period">per month</div>
+      <div class="plan-annual" id="a2"></div>
+      <div class="plan-desc">Serious traders ke liye jo full SMC + multi-indicator signals chahiye. TradeMetrix Pro ka complete power.</div>
+      <div class="plan-features">
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Everything in Starter</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Full SMC analysis (OB, FVG, BOS)</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">15-point confluence engine</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Options signals (Calls &amp; Puts)</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Swing + Scalp signals</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Webhook integration</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">All 8 Academy courses</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Priority Telegram support</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Custom ATR multipliers</span></div>
+        <div class="pf"><div class="pf-check no">—</div><span class="pf-text muted">Broker API automation</span></div>
+      </div>
+      <button class="plan-btn primary" onclick="startTrial('Pro')">🚀 Start Free Trial →</button>
+      <div class="plan-trial">1-day free · No card required</div>
+    </div>
+
+    <!-- INSTITUTIONAL -->
+    <div class="plan-card">
+      <div class="plan-name">Institutional</div>
+      <div class="plan-price"><sup>₹</sup><span id="p3">7,999</span></div>
+      <div class="plan-period">per month</div>
+      <div class="plan-annual" id="a3"></div>
+      <div class="plan-desc">Prop traders, HNI investors aur algo traders ke liye. Full automation aur multi-account support.</div>
+      <div class="plan-features">
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Everything in Pro</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Broker API auto-execution</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Zerodha, Dhan, Fyers support</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Multi-account (up to 5)</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Custom strategy parameters</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Risk management controls</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Dedicated account manager</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">1-on-1 onboarding call</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">Phone support</span></div>
+        <div class="pf"><div class="pf-check yes">✓</div><span class="pf-text">SLA uptime guarantee</span></div>
+      </div>
+      <button class="plan-btn ghost" onclick="startTrial('Institutional')">Contact Sales →</button>
+      <div class="plan-trial">Custom pricing available for teams</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPARE TABLE -->
+<div class="compare-section">
+  <div class="compare-header">
+    <div class="section-tag">Full Comparison</div>
+    <div class="section-title">Plans <span class="g">Side by Side</span></div>
+  </div>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th style="width:36%">Feature</th>
+        <th>Starter</th>
+        <th class="featured-col">Pro ★</th>
+        <th>Institutional</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="cat-row"><td colspan="4">Signals</td></tr>
+      <tr><td>NIFTY &amp; BANKNIFTY Signals</td><td><span class="ct-yes">✓</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Options Signals (Calls &amp; Puts)</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Swing Signals</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Scalp Signals</td><td><span class="ct-yes">✓</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Signal Confidence Score</td><td><span class="ct-val">Basic</span></td><td class="featured-col"><span class="ct-val accent">15-point</span></td><td><span class="ct-val accent">15-point</span></td></tr>
+      <tr class="cat-row"><td colspan="4">Smart Money Concepts</td></tr>
+      <tr><td>Order Blocks (OB)</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Fair Value Gaps (FVG)</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>BOS &amp; CHoCH Detection</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Liquidity Sweeps</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr class="cat-row"><td colspan="4">Alerts &amp; Integration</td></tr>
+      <tr><td>TradingView Alerts</td><td><span class="ct-yes">✓</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Telegram Notifications</td><td><span class="ct-yes">✓</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Webhook Integration</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-yes">✓</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Broker API Automation</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-no">—</span></td><td><span class="ct-yes">✓</span></td></tr>
+      <tr><td>Multi-account Support</td><td><span class="ct-val">1</span></td><td class="featured-col"><span class="ct-val">1</span></td><td><span class="ct-val accent">Up to 5</span></td></tr>
+      <tr class="cat-row"><td colspan="4">Education &amp; Support</td></tr>
+      <tr><td>Academy Courses</td><td><span class="ct-val">3 courses</span></td><td class="featured-col"><span class="ct-val accent">All 8 courses</span></td><td><span class="ct-val accent">All 8 courses</span></td></tr>
+      <tr><td>Support Channel</td><td><span class="ct-val">Email</span></td><td class="featured-col"><span class="ct-val accent">Priority Telegram</span></td><td><span class="ct-val accent">Phone + Dedicated</span></td></tr>
+      <tr><td>Onboarding Call</td><td><span class="ct-no">—</span></td><td class="featured-col"><span class="ct-no">—</span></td><td><span class="ct-yes">✓</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FAQ -->
+<div class="faq-section">
+  <div class="compare-header">
+    <div class="section-tag">FAQ</div>
+    <div class="section-title">Common <span class="g">Questions</span></div>
+  </div>
+  <div id="faqList"></div>
+</div>
+
+<!-- GUARANTEE -->
+<div class="guarantee-section">
+  <div class="guarantee-card">
+    <div class="guarantee-icon">🛡️</div>
+    <div>
+      <div class="guarantee-title">7-Day Money Back Guarantee</div>
+      <div class="guarantee-desc">Agar pehle 7 din mein satisfied nahi hue — koi bhi reason — full refund milega. No questions asked. Hum apne product pe itne confident hain ki risk tumhara nahi, hamara hai.</div>
+      <div class="guarantee-badges">
+        <span class="g-badge">✓ No Questions Asked</span>
+        <span class="g-badge">✓ Full Refund</span>
+        <span class="g-badge">✓ Instant Processing</span>
+        <span class="g-badge">✓ Cancel Anytime</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">
+    <div class="logo-icon">TM</div>
+    <span style="font-size:15px;font-weight:700">TradeMetrix</span>
+  </div>
+  <p style="font-size:12px;color:var(--text3);margin-bottom:4px">India's Algo Software Platform · No Tips · No Advisory</p>
+  <div class="footer-links">
+    <a href="#">Home</a><a href="#">Features</a><a href="#">Pricing</a>
+    <a href="performance.html">Performance</a><a href="trademetrix-academy-platform.html">Academy</a><a href="#">Contact</a>
+  </div>
+  <p class="footer-note">© 2026 TradeMetrix Technologies · Algo software only · Not SEBI registered · Not financial advice</p>
+</footer>
+
+<script>
+let billing = 'monthly';
+
+const prices = {
+  monthly: { p1:999, p2:2499, p3:7999 },
+  annual:  { p1:699, p2:1749, p3:5599 }
+};
+
+function setBilling(type) {
+  billing = type;
+  document.getElementById('monthlyBtn').classList.toggle('active', type==='monthly');
+  document.getElementById('annualBtn').classList.toggle('active', type==='annual');
+  const p = prices[type];
+  document.getElementById('p1').textContent = p.p1.toLocaleString('en-IN');
+  document.getElementById('p2').textContent = p.p2.toLocaleString('en-IN');
+  document.getElementById('p3').textContent = p.p3.toLocaleString('en-IN');
+  const annualTexts = type === 'annual'
+    ? [`Billed ₹${(p.p1*12).toLocaleString('en-IN')}/year`, `Billed ₹${(p.p2*12).toLocaleString('en-IN')}/year`, `Billed ₹${(p.p3*12).toLocaleString('en-IN')}/year`]
+    : ['', '', ''];
+  ['a1','a2','a3'].forEach((id,i) => { document.getElementById(id).textContent = annualTexts[i]; });
+}
+
+// ── RAZORPAY CHECKOUT ──────────────────────────────────────────
+(function loadRazorpayScript() {
+  if (document.getElementById('rzp-script')) return;
+  const s = document.createElement('script');
+  s.id = 'rzp-script';
+  s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+// Plan amounts in paise (INR × 100)
+const planAmounts = {
+  Starter:       { monthly: 99900,  annual: 83880  },
+  Pro:           { monthly: 249900, annual: 209880 },
+  Institutional: { monthly: 799900, annual: 671880 },
+};
+
+async function startTrial(plan) {
+  const amount = planAmounts[plan]?.[billing];
+  if (!amount) return showToast('❌ Invalid plan selected.', 'error');
+
+  const btn = document.querySelector(\`.plan-btn[onclick*="${plan}"]\`);
+  const originalText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Loading…'; }
+
+  try {
+    // STEP 1: Create order
+    const res = await fetch('/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount, currency: 'INR',
+        receipt: `tm_${plan.toLowerCase()}_${Date.now()}`,
+        notes: { plan, billing } })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to create order');
+
+    // STEP 2: Open Razorpay modal
+    const options = {
+      key: 'rzp_test_Sl16kdPPjAeepn',
+      amount: data.amount,
+      currency: data.currency,
+      name: 'Trade Metrix Technologies',
+      description: `${plan} Plan — ${billing === 'monthly' ? 'Monthly' : 'Annual'} Subscription`,
+      order_id: data.order_id,
+      theme: { color: '#00d4aa' },
+      handler: async function(response) {
+        // STEP 3: Verify payment
+        try {
+          const vRes = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id:   response.razorpay_order_id,
+              razorpay_signature:  response.razorpay_signature,
+            })
+          });
+          const vData = await vRes.json();
+          if (!vRes.ok) throw new Error(vData.error || 'Verification failed');
+
+          showToast(`✅ Payment successful! Activating your ${plan} plan...`, 'success');
+          setTimeout(() => {
+            window.location.href = 'https://wa.me/917415660385?text=' +
+              encodeURIComponent(`Hi, I subscribed to ${plan} (${billing}). Payment ID: ${response.razorpay_payment_id}. Please activate my account.`);
+          }, 2500);
+        } catch(err) {
+          showToast('⚠️ Payment received but verification failed. Contact: info@trademetrix.tech', 'error');
+        }
+      },
+      modal: { ondismiss: function() {
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
+        showToast('Payment cancelled.', 'info');
+      }},
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on('payment.failed', function(resp) {
+      if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      showToast('❌ ' + (resp?.error?.description || 'Payment failed. Try again.'), 'error');
+    });
+    rzp.open();
+
+  } catch(err) {
+    if (btn) { btn.disabled = false; btn.textContent = originalText; }
+    showToast('❌ ' + (err.message || 'Something went wrong.'), 'error');
+  }
+}
+
+function showToast(msg, type) {
+  let t = document.getElementById('rzp-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'rzp-toast';
+    t.style.cssText = 'position:fixed;bottom:28px;right:28px;z-index:9999;max-width:380px;' +
+      'padding:14px 20px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5;' +
+      'backdrop-filter:blur(16px);border:1px solid;box-shadow:0 8px 32px rgba(0,0,0,.4);' +
+      'transition:all .35s cubic-bezier(.34,1.56,.64,1);transform:translateY(80px);opacity:0;';
+    document.body.appendChild(t);
+  }
+  const styles = {
+    success: { bg:'rgba(0,212,170,.12)', border:'rgba(0,212,170,.4)', color:'#00f0c0' },
+    error:   { bg:'rgba(255,77,106,.12)', border:'rgba(255,77,106,.4)', color:'#ff8fa0' },
+    info:    { bg:'rgba(79,143,255,.1)',  border:'rgba(79,143,255,.3)', color:'#a0bcff' },
+  };
+  const s = styles[type] || styles.info;
+  t.style.background = s.bg; t.style.borderColor = s.border; t.style.color = s.color;
+  t.textContent = msg;
+  t.style.transform = 'translateY(0)'; t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.transform='translateY(80px)'; t.style.opacity='0'; }, type==='success' ? 5000 : 4000);
+}
+
+const FAQS = [
+  { q: 'Free trial mein credit card chahiye?', a: 'Bilkul nahi. 1-day free trial ke liye koi credit card ya payment information nahi chahiye. Simply sign up karo aur instantly access milega.' },
+  { q: 'Kya main plan change kar sakta hoon?', a: 'Haan, kabhi bhi. Upgrade ya downgrade next billing cycle se apply hota hai. Institutional se Pro pe aane pe prorated refund milega.' },
+  { q: 'Ye algo trading hai — SEBI registered hai?', a: 'TradeMetrix ek pure software company hai. Hum trading tips ya advisory services nahi dete. Ye ek technical analysis aur charting tool hai. SEBI registration required nahi hai software tools ke liye.' },
+  { q: 'Kaunse brokers supported hain?', a: 'Currently Zerodha, Dhan, Fyers, Upstox, 5Paisa, Kotak Neo, Angel One, aur IIFL supported hain. Aur brokers constantly add ho rahe hain.' },
+  { q: 'Signals kitni accuracy se aate hain?', a: 'TradeMetrix ek software tool hai jo technical analysis karta hai — ye guaranteed profits nahi deta. Historical backtesting mein win rate 65-70% raha hai lekin past performance future results ki guarantee nahi hai. Always apna risk manage karo.' },
+  { q: 'Annual plan ka payment ek baar hota hai?', a: 'Haan. Annual plan mein poora year ka payment upfront hota hai aur 30% discount milta hai monthly ke comparison mein. 7-day money back guarantee annual pe bhi applicable hai.' },
+];
+
+const faqList = document.getElementById('faqList');
+FAQS.forEach((f, i) => {
+  const div = document.createElement('div');
+  div.className = 'faq-item';
+  div.innerHTML = `<div class="faq-q" onclick="toggleFaq(${i})"><span>${f.q}</span><span class="faq-icon">+</span></div>
+    <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>`;
+  faqList.appendChild(div);
+});
+
+function toggleFaq(i) {
+  const items = document.querySelectorAll('.faq-item');
+  items[i].classList.toggle('open');
+}
+</script>
+</body>
+</html>

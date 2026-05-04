@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body{margin:0;background:#07080f;color:#e4e7f0;font-family:Inter,sans-serif;}
+nav{height:60px;background:#0b0c17;border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;padding:0 24px;justify-content:space-between;
+  position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#00d4aa,#4f8fff);
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:13px;}
+#app{min-height:calc(100vh - 60px);}
+/* HOME */
+#home{padding:40px 24px;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:0 auto;}
+.card{background:#111220;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px;cursor:pointer;transition:all .2s;}
+.card:hover{border-color:rgba(0,212,170,.4);transform:translateY(-3px);}
+.card-icon{font-size:28px;margin-bottom:10px;}
+.card-title{font-size:15px;font-weight:800;margin-bottom:6px;}
+.card-sub{font-size:12px;color:#7e8494;margin-bottom:12px;}
+.card-meta{display:flex;gap:10px;font-size:11px;color:#3c4055;margin-bottom:14px;}
+.card-price{font-size:18px;font-weight:900;color:#e4e7f0;}
+.card-btn{width:100%;padding:10px;border-radius:8px;border:none;cursor:pointer;font-weight:800;font-size:13px;margin-top:10px;}
+/* COURSE VIEW */
+#courseView{display:none;display:flex;min-height:calc(100vh - 60px);}
+#courseView.hidden{display:none!important;}
+#courseView.visible{display:flex!important;}
+.sidebar{width:260px;flex-shrink:0;background:#0b0c17;border-right:1px solid rgba(255,255,255,.07);
+  overflow-y:auto;padding:0;}
+.sb-header{padding:16px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-title{font-size:13px;font-weight:800;margin-bottom:8px;}
+.sb-prog{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.sb-prog-fill{height:100%;border-radius:2px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:background .15s;}
+.sb-item:hover{background:rgba(255,255,255,.03);}
+.sb-item.active{background:rgba(0,212,170,.06);}
+.sb-item.locked{opacity:.5;cursor:not-allowed;}
+.sb-num{font-size:10px;color:#3c4055;width:18px;flex-shrink:0;font-family:monospace;}
+.sb-name{font-size:12px;font-weight:600;flex:1;color:#7e8494;}
+.sb-item.active .sb-name{color:#e4e7f0;}
+.sb-badge{font-size:9px;padding:2px 6px;border-radius:3px;}
+.free-badge{background:rgba(0,212,170,.12);color:#00d4aa;}
+.lock-badge{background:rgba(255,255,255,.04);color:#3c4055;}
+/* LESSON */
+.lesson-area{flex:1;padding:32px 40px;overflow-y:auto;max-height:calc(100vh - 60px);}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#7e8494;
+  background:none;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 14px;
+  cursor:pointer;margin-bottom:24px;transition:all .2s;}
+.back-btn:hover{color:#00d4aa;border-color:#00d4aa;}
+.lesson-num{font-size:10px;font-family:monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.lesson-title{font-size:28px;font-weight:900;margin-bottom:6px;}
+.lesson-time{font-size:11px;color:#3c4055;font-family:monospace;margin-bottom:24px;}
+.free-pill{display:inline-block;font-size:9px;background:rgba(0,212,170,.1);color:#00d4aa;
+  border:1px solid rgba(0,212,170,.2);padding:2px 8px;border-radius:3px;margin-left:8px;font-family:monospace;}
+.script-box{background:#0f1020;border:1px solid rgba(255,255,255,.06);border-left:3px solid #ffb830;
+  border-radius:10px;padding:18px;margin-bottom:20px;}
+.script-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#ffb830;text-transform:uppercase;margin-bottom:10px;}
+.script-text{font-size:13px;color:#7e8494;line-height:1.85;white-space:pre-line;}
+.kp-box{background:#111220;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:16px;margin-bottom:20px;}
+.kp-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#4f8fff;text-transform:uppercase;margin-bottom:12px;}
+.kp-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#7e8494;margin-bottom:7px;}
+.kp-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.concept-box{background:#07080f;border:1px solid rgba(255,255,255,.06);border-left:3px solid #00d4aa;
+  border-radius:8px;padding:14px;margin-bottom:12px;}
+.concept-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#00d4aa;text-transform:uppercase;margin-bottom:6px;}
+.concept-text{font-size:13px;color:#7e8494;line-height:1.75;}
+.concept-text strong{color:#e4e7f0;}
+.rule-box{background:rgba(0,212,170,.03);border:1px solid rgba(0,212,170,.12);border-radius:8px;padding:14px;margin-bottom:12px;}
+.rule-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#00d4aa;text-transform:uppercase;margin-bottom:10px;}
+.rule-item{display:flex;gap:8px;font-size:13px;color:#7e8494;margin-bottom:8px;}
+.rule-arr{color:#00d4aa;flex-shrink:0;}
+.rule-item b{color:#e4e7f0;}
+.warn-box{background:rgba(255,77,106,.03);border:1px solid rgba(255,77,106,.12);border-radius:8px;padding:14px;margin-bottom:12px;}
+.warn-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#ff4d6a;text-transform:uppercase;margin-bottom:6px;}
+.warn-text{font-size:13px;color:#7e8494;line-height:1.75;}
+.warn-text strong{color:#e4e7f0;}
+.section-h{font-size:15px;font-weight:800;color:#e4e7f0;margin:20px 0 12px;
+  display:flex;align-items:center;gap:10px;}
+.section-h::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07);}
+.pattern-card{background:#181928;border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:14px;margin-bottom:8px;}
+.pat-name{font-size:13px;font-weight:800;margin-bottom:4px;}
+.pat-desc{font-size:12px;color:#7e8494;line-height:1.6;}
+.pat-where{font-size:10px;color:#3c4055;margin-top:5px;font-family:monospace;}
+.pat-str{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.str-bar{flex:1;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.str-fill{height:100%;background:linear-gradient(90deg,#00d4aa,#4f8fff);border-radius:2px;}
+.str-num{font-size:10px;color:#3c4055;font-family:monospace;}
+.quiz-box{background:#181928;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:20px;margin-bottom:20px;}
+.quiz-label{font-size:9px;font-family:monospace;letter-spacing:2px;color:#a855f7;text-transform:uppercase;margin-bottom:14px;}
+.quiz-q{font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.5;}
+.quiz-opt{display:flex;align-items:center;gap:10px;background:#07080f;border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;padding:11px 14px;cursor:pointer;font-size:13px;color:#7e8494;margin-bottom:7px;transition:all .2s;}
+.quiz-opt:hover{border-color:rgba(0,212,170,.3);color:#e4e7f0;}
+.quiz-opt.correct{background:rgba(0,212,170,.08);border-color:#00d4aa;color:#00d4aa;}
+.quiz-opt.wrong{background:rgba(255,77,106,.08);border-color:#ff4d6a;color:#ff4d6a;}
+.quiz-opt.dim{opacity:.3;pointer-events:none;}
+.quiz-letter{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.05);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:10px;color:#3c4055;}
+.quiz-exp{margin-top:10px;background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.12);
+  border-radius:7px;padding:10px 14px;font-size:12px;color:#00d4aa;display:none;}
+.quiz-exp.show{display:block;}
+.lesson-footer{display:flex;justify-content:space-between;align-items:center;padding-top:24px;
+  border-top:1px solid rgba(255,255,255,.07);margin-top:8px;}
+.foot-btn{font-size:13px;font-weight:700;padding:10px 22px;border-radius:9px;border:none;cursor:pointer;transition:all .2s;}
+.foot-btn.prev{background:transparent;color:#7e8494;border:1px solid rgba(255,255,255,.1);}
+.foot-btn.prev:hover{border-color:#00d4aa;color:#00d4aa;}
+.foot-btn.next{background:linear-gradient(135deg,#00d4aa,#4f8fff);color:#000;}
+.foot-btn.next:hover{opacity:.9;transform:translateY(-1px);}
+.foot-btn:disabled{opacity:.25;cursor:not-allowed;transform:none!important;}
+.mark-btn{font-size:13px;font-weight:700;padding:10px 22px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#00d4aa,#4f8fff);color:#000;transition:all .2s;}
+.mark-btn:hover{opacity:.9;}
+/* LOCKED */
+.locked-screen{text-align:center;padding:80px 40px;}
+.lock-icon{font-size:52px;margin-bottom:20px;}
+.lock-title{font-size:24px;font-weight:900;margin-bottom:10px;}
+.lock-sub{font-size:14px;color:#7e8494;margin-bottom:28px;line-height:1.7;max-width:400px;margin-left:auto;margin-right:auto;}
+/* PAYWALL */
+.overlay{position:fixed;inset:0;background:rgba(7,8,15,.88);backdrop-filter:blur(16px);
+  z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.pw-modal{background:#111220;border:1px solid rgba(255,255,255,.1);border-radius:20px;
+  width:100%;max-width:500px;overflow:hidden;
+  transform:scale(.96) translateY(16px);transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+.overlay.open .pw-modal{transform:scale(1) translateY(0);}
+.pw-head{padding:28px 28px 20px;}
+.pw-lock{font-size:36px;margin-bottom:12px;}
+.pw-course{font-size:10px;font-family:monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.pw-title{font-size:20px;font-weight:900;margin-bottom:6px;}
+.pw-sub{font-size:13px;color:#7e8494;line-height:1.6;}
+.pw-features{padding:16px 28px;border-top:1px solid rgba(255,255,255,.06);}
+.pw-feat{display:flex;align-items:center;gap:10px;font-size:13px;color:#7e8494;margin-bottom:9px;}
+.pw-feat-icon{font-size:14px;}
+.pw-pricing{padding:16px 28px;background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.05);}
+.pw-price{font-size:36px;font-weight:900;margin-bottom:4px;}
+.pw-orig{font-size:12px;color:#3c4055;text-decoration:line-through;}
+.pw-save{font-size:11px;color:#22c55e;margin-left:6px;}
+.pw-note{font-size:10px;font-family:monospace;color:#3c4055;margin-top:6px;}
+.pw-footer{padding:16px 28px 24px;}
+.pw-cta{width:100%;padding:14px;border-radius:10px;border:none;cursor:pointer;
+  font-size:15px;font-weight:900;transition:all .2s;}
+.pw-cta:hover{opacity:.9;transform:translateY(-1px);}
+.pw-skip{width:100%;margin-top:10px;padding:10px;border-radius:8px;background:transparent;
+  color:#7e8494;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:13px;transition:all .2s;}
+.pw-skip:hover{border-color:#ff4d6a;color:#ff4d6a;}
+.pw-guarantee{text-align:center;margin-top:12px;font-size:10px;font-family:monospace;color:#3c4055;}
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:#111220;border:1px solid rgba(0,212,170,.3);border-left:4px solid #00d4aa;
+  border-radius:10px;padding:12px 18px;font-family:monospace;font-size:11px;color:#00d4aa;
+  transform:translateY(60px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);min-width:240px;}
+#toast.show{transform:translateY(0);opacity:1;}
+@media(max-width:768px){
+  .grid{grid-template-columns:1fr;}
+  #courseView.visible{flex-direction:column;}
+  .sidebar{width:100%;max-height:200px;}
+  .lesson-area{padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showHome()">
+    <div class="logo-icon">TM</div>
+    <span style="font-size:15px;font-weight:900">TradeMetrix</span>
+    <span style="font-family:monospace;font-size:9px;letter-spacing:2px;color:#00d4aa;
+      background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);padding:2px 8px;border-radius:100px">ACADEMY</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button id="backBtnNav" onclick="showHome()" style="display:none;font-size:12px;font-weight:600;
+      padding:7px 16px;border-radius:7px;background:transparent;color:#7e8494;
+      border:1px solid rgba(255,255,255,.1);cursor:pointer">← All Courses</button>
+    <span id="navProg" style="font-family:monospace;font-size:10px;color:#3c4055"></span>
+    <button onclick="openBundlePaywall()" style="font-size:13px;font-weight:800;padding:8px 20px;
+      border-radius:8px;border:none;background:linear-gradient(135deg,#00d4aa,#4f8fff);color:#000;cursor:pointer;">
+      🚀 Start Free Trial
+    </button>
+  </div>
+</nav>
+
+<div id="app">
+
+  <!-- HOME -->
+  <div id="home" style="padding:40px 24px;">
+    <div style="text-align:center;max-width:700px;margin:0 auto 48px;">
+      <div style="font-family:monospace;font-size:10px;letter-spacing:2px;color:#f59e0b;margin-bottom:14px;
+        display:inline-block;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);padding:4px 14px;border-radius:100px">
+        8 Courses · 65 Lessons · Hinglish
+      </div>
+      <h1 style="font-size:50px;font-weight:900;letter-spacing:-2px;line-height:1.05;margin-bottom:14px;">
+        India ka <span style="background:linear-gradient(135deg,#00d4aa,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Best</span><br>
+        Trading <span style="background:linear-gradient(135deg,#f59e0b,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Education</span>
+      </h1>
+      <p style="font-size:15px;color:#7e8494;line-height:1.7;">Price Action se Smart Money Concepts tak — sab Hinglish mein, quizzes ke saath.</p>
+    </div>
+
+    <!-- Bundle Banner -->
+    <div style="max-width:1100px;margin:0 auto 32px;background:rgba(245,158,11,.06);
+      border:1px solid rgba(245,158,11,.2);border-radius:14px;padding:20px 24px;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="font-size:16px;font-weight:900;margin-bottom:4px;">🎓 All Access Bundle — Saare 8 Courses</div>
+        <div style="font-size:12px;color:#7e8494;">Price Action · SMC · Options · Algo · Scalping · Swing · Psychology · Macro</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div>
+          <span style="font-size:24px;font-weight:900;color:#f59e0b;">₹49,999</span>
+          <span style="font-size:12px;color:#3c4055;text-decoration:line-through;margin-left:8px;">₹1,20,000</span>
+          <div style="font-size:10px;color:#22c55e;font-family:monospace;">Save ₹70,001 — 58% OFF</div>
+        </div>
+        <button onclick="openBundlePaywall()" style="font-size:13px;font-weight:800;padding:10px 22px;
+          border-radius:9px;border:none;background:linear-gradient(135deg,#f59e0b,#fb923c);color:#000;cursor:pointer;">
+          Get All Access →
+        </button>
+      </div>
+    </div>
+
+    <!-- Category filters -->
+    <div id="catFilter" style="display:flex;justify-content:center;gap:8px;max-width:1100px;margin:0 auto 24px;flex-wrap:wrap;"></div>
+
+    <!-- Courses Grid -->
+    <div id="coursesGrid" class="grid" style="max-width:1100px;margin:0 auto;"></div>
+
+    <!-- Reviews -->
+    <div style="max-width:1100px;margin:60px auto 0;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="font-family:monospace;font-size:10px;letter-spacing:2px;color:#00d4aa;margin-bottom:8px;">Student Reviews</div>
+        <div style="font-size:26px;font-weight:900;">Hamare Students Kya Kehte Hain</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;">
+          <span style="font-size:24px;font-weight:900;">4.8</span>
+          <span style="color:#f59e0b;font-size:16px;">★★★★★</span>
+          <span style="font-size:11px;color:#3c4055;font-family:monospace;">340+ students</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div style="background:#111220;border:1px solid rgba(255,255,255,.07);border-top:3px solid #00d4aa;border-radius:14px;padding:22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(0,212,170,.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#00d4aa;flex-shrink:0;">YK</div>
+            <div><div style="font-size:14px;font-weight:800;">Yogesh Kumawat</div><div style="font-size:11px;color:#3c4055;">IT Professional · Jaipur</div></div>
+            <div style="margin-left:auto;color:#f59e0b;font-size:13px;">★★★★★</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <span style="font-size:10px;background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.2);padding:2px 8px;border-radius:100px;font-family:monospace;">Price Action</span>
+          </div>
+          <p style="font-size:13px;color:#7e8494;line-height:1.8;">"YouTube pe bahut saari videos dekhi thi, lekin wick kya represent karta hai ye koi clearly nahi samjha tha. Yahan 1st lesson ke baad hi clarity aa gayi. Hammer + Support combination use karna shuru kiya — difference feel hua!"</p>
+          <div style="font-size:10px;color:#3c4055;border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:12px;font-family:monospace;">✓ Verified · 3 weeks ago</div>
+        </div>
+        <div style="background:#111220;border:1px solid rgba(168,85,247,.2);border-top:3px solid #a855f7;border-radius:14px;padding:22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(168,85,247,.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#a855f7;flex-shrink:0;">SI</div>
+            <div><div style="font-size:14px;font-weight:800;">Sidheshwar</div><div style="font-size:11px;color:#3c4055;">Commerce Student · Nagpur</div></div>
+            <div style="margin-left:auto;color:#f59e0b;font-size:13px;">★★★★★</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <span style="font-size:10px;background:rgba(168,85,247,.1);color:#a855f7;border:1px solid rgba(168,85,247,.2);padding:2px 8px;border-radius:100px;font-family:monospace;">SMC</span>
+          </div>
+          <p style="font-size:13px;color:#7e8494;line-height:1.8;">"SMC bahut complicated lagta tha pehle. Yahan Hinglish mein step by step explain kiya toh easy ho gaya. Order Block concept jo YouTube pe samajh nahi aata tha, yahan ek lesson mein crystal clear ho gaya. Quiz bhi mast hai!"</p>
+          <div style="font-size:10px;color:#3c4055;border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:12px;font-family:monospace;">✓ Verified · 5 weeks ago</div>
+        </div>
+        <div style="background:#111220;border:1px solid rgba(245,158,11,.2);border-top:3px solid #f59e0b;border-radius:14px;padding:22px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#f59e0b;flex-shrink:0;">MK</div>
+            <div><div style="font-size:14px;font-weight:800;">Mayur Khandelwal</div><div style="font-size:11px;color:#3c4055;">Bank Employee · Indore</div></div>
+            <div style="margin-left:auto;color:#f59e0b;font-size:13px;">★★★★<span style="color:#3c4055;">★</span></div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <span style="font-size:10px;background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.2);padding:2px 8px;border-radius:100px;font-family:monospace;">Psychology</span>
+          </div>
+          <p style="font-size:13px;color:#7e8494;line-height:1.8;">"Mujhe pata hi nahi tha mera problem psychology ka tha. Jab bhi setup milta dar ke enter nahi karta tha. Course ne explain kiya ki ye Fear of Losing hai. Position size reduce karne wali trick actually kaam kar rahi hai. 4 star — thoda aur examples chahiye the."</p>
+          <div style="font-size:10px;color:#3c4055;border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:12px;font-family:monospace;">✓ Verified · 2 weeks ago</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align:center;padding:48px 24px 32px;margin-top:60px;border-top:1px solid rgba(255,255,255,.06);">
+      <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#00d4aa,#4f8fff);
+          display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000;">TM</div>
+        <span style="font-size:15px;font-weight:900;">TradeMetrix Academy</span>
+      </div>
+      <p style="font-size:12px;color:#3c4055;margin-bottom:16px;">India's Algo Software Platform · No Tips · No Advisory</p>
+      <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:14px;">
+        <span onclick="showHome()" style="font-size:12px;color:#3c4055;cursor:pointer;">🏠 Home</span>
+        <span onclick="document.getElementById('coursesGrid').scrollIntoView({behavior:'smooth'})" style="font-size:12px;color:#3c4055;cursor:pointer;">📚 Courses</span>
+        <span onclick="openBundlePaywall()" style="font-size:12px;color:#3c4055;cursor:pointer;">💰 Pricing</span>
+        <span style="font-size:12px;color:#00d4aa;cursor:default;">🎓 Academy</span>
+        <span onclick="alert('support@trademetrix.tech')" style="font-size:12px;color:#3c4055;cursor:pointer;">📧 Contact</span>
+      </div>
+      <p style="font-size:11px;color:#3c4055;">© 2026 TradeMetrix Technologies · Educational content only · Not financial advice</p>
+    </footer>
+  </div>
+
+  <!-- COURSE VIEW -->
+  <div id="courseView" class="hidden">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="lesson-area" id="lessonArea"></div>
+  </div>
+
+</div>
+
+<!-- PAYWALL -->
+<div class="overlay" id="pwOverlay">
+  <div class="pw-modal" id="pwModal">
+    <div class="pw-head" id="pwHead">
+      <div class="pw-lock">🔐</div>
+      <div class="pw-course" id="pwCourse">COURSE</div>
+      <div class="pw-title" id="pwTitle">Unlock Full Course</div>
+      <div class="pw-sub" id="pwSub">Full access ke liye unlock karo.</div>
+    </div>
+    <div class="pw-features" id="pwFeats"></div>
+    <div class="pw-pricing">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="pw-price" id="pwPrice">₹15,000</div>
+        <div style="font-family:monospace;font-size:10px;padding:4px 12px;border-radius:100px;
+          background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.2);">One-time</div>
+      </div>
+      <div><span class="pw-orig" id="pwOrig">₹25,000</span><span class="pw-save">Save 40%</span></div>
+      <div class="pw-note">✓ Lifetime access · ✓ Certificate · ✓ All future updates</div>
+    </div>
+    <div class="pw-footer">
+      <button class="pw-cta" id="pwCta">🚀 Unlock Now</button>
+      <button class="pw-skip" onclick="closePW()">Maybe Later</button>
+      <div class="pw-guarantee">🔒 7-day money back guarantee · No questions asked</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── COURSES DATA ───────────────────────────────────────────────
+const COURSES = [
+ {id:'pa',title:'Price Action Mastery',sub:'Candlesticks se lekar complete trade setup tak',
+  icon:'📈',color:'#00d4aa',color2:'#6c8fff',cat:'Foundation',level:'Beginner',
+  dur:'2h 40min',free:2,price:15000,rating:4.9,students:2340,best:true,
+  lessons:[
+   {t:'Candlestick Psychology',time:'18 min',
+    script:'Aaj hum sikhenge ki candlestick charts ko professionally kaise padhte hain.\n\nEk candle mein 4 cheezein hoti hain — Open, High, Low, aur Close. Inke beech ka relationship samajhna asli kaam hai.\n\nBullish Candle: Close, Open se upar. Buyers ne sellers ko beat kiya.\n\nBearish Candle: Close, Open se neeche. Sellers ne buyers ko beat kiya.\n\nUpper wick = price upar gayi lekin buyers hold nahi kar sake — rejection.\nLower wick = price neeche gayi lekin sellers absorb ho gaye — support.\n\nBadi body = strong conviction. Badi wick = price rejection us level pe.',
+    kp:['Body = conviction, wick = rejection','Bullish: close > open','Bearish: close < open','Badi body = strong momentum','Badi wick = price rejection'],
+    content:[
+     {t:'concept',l:'ANATOMY',x:'Ek candle 4 prices dikhata hai: <strong>Open</strong>, <strong>Close</strong>, <strong>High</strong>, <strong>Low</strong>. Body = Open aur Close ke beech. Wick = High aur Low tak.'},
+     {t:'h',x:'5 Powerful Patterns'},
+     {t:'pat',n:'🔨 Hammer',d:'Long lower wick, small body at top. Support pe milta hai. Buyers ne sellers absorb kiya. Bullish reversal signal.',w:'Support pe, downtrend ke baad',s:85},
+     {t:'pat',n:'⭐ Shooting Star',d:'Long upper wick, small body at bottom. Resistance pe. Sellers ne buyers push back kiya. Bearish reversal.',w:'Resistance pe, uptrend ke baad',s:82},
+     {t:'pat',n:'🟢 Bullish Engulfing',d:'Bada green candle puri previous red candle ko engulf karta hai. Strong institutional buying ka sign.',w:'Support pe ya pullback ke baad',s:88},
+     {t:'pat',n:'🔴 Bearish Engulfing',d:'Bada red candle puri previous green candle ko engulf karta hai. Strong selling pressure.',w:'Resistance pe ya rally ke baad',s:86},
+     {t:'warn',l:'⚠️ Context Rule',x:'Koi bhi pattern akele reliable nahi hai. <strong>Hammer + Support + SMC zone = worth taking. Context + Pattern = Signal.</strong>'}
+    ],
+    quiz:[{q:'Hammer candle kahan sabse zyada reliable hoga?',opts:['Trend ke middle mein','Major support pe, downtrend ke baad','Anywhere pe','Sirf 1min pe'],cor:1,exp:'Hammer ka power context se aata hai. Support + downtrend ke baad = institutional buying zone mein reversal — ye combination powerful hai.'}]
+   },
+   {t:'Support & Resistance',time:'20 min',
+    script:'Support ek price level hai jahan buyers historically strong raha hai. Resistance jahan sellers strong hain.\n\nRole Reversal: Jab support break hota hai woh resistance ban jaata hai.\n\nJitni zyada baar price test kare, utna level weak hota jaata hai. 4th-5th test pe usually break hota hai.\n\nRound numbers (24000, 24500, 25000) extra strong hote hain kyunki retail aur institutional dono inhe watch karte hain.',
+    kp:['Support = buyers active, price floor','Resistance = sellers active, price ceiling','Role reversal after break','Zyada tests = weaker level','Round numbers extra strong'],
+    content:[
+     {t:'concept',l:'SUPPORT',x:'Woh level jahan <strong>buying demand</strong> itni strong hoti hai ki price ka fall rok leti hai. Historical lows, round numbers, ya previous highs jo ab support ban gaye.'},
+     {t:'concept',l:'RESISTANCE',x:'Woh level jahan <strong>selling supply</strong> itni strong hoti hai ki price ka rise rok leti hai. Historical highs ya broken supports.'},
+     {t:'rules',l:'Drawing Rules',items:[{n:'Bodies se draw karo',d:'Candle closes connect karo. Wicks ko flexibility do.'},{n:'Zones banao, lines nahi',d:'50-100 point zone — exactness impossible in NIFTY.'},{n:'Higher TF dominant',d:'Daily > 1H > 15min support strength.'},{n:'Round numbers extra',d:'24000, 24500, 25000 — sab watch karte hain.'}]},
+     {t:'warn',l:'⚠️ Over-drawing',x:'Sirf <strong>3-4 most significant levels</strong> draw karo. 10+ lines = confusion = bad decisions.'}
+    ],
+    quiz:[{q:'NIFTY 3 baar 25000 touch karke neeche aaya. 4th test mein kya expect karein?',opts:['Strong bounce guaranteed','Level weak ho gaya, break possible','Price wahan stuck rahega','Volume reduce hoga'],cor:1,exp:'4th test pe institutional orders consume ho jaate hain. Expect karo: strong rejection ya clean breakout. Level weak ho chuka hai.'}]
+   },
+   {t:'Trend Analysis',time:'17 min',locked:true,
+    script:'Uptrend: Higher Highs + Higher Lows. Downtrend: Lower Lows + Lower Highs.\n\nTrend ke andar corrections pe enter karo — not at tops. Higher timeframe trend dominant hota hai.',
+    kp:['Uptrend: HH + HL','Downtrend: LL + LH','Corrections pe enter karo','HTF trend dominant'],
+    content:[{t:'concept',l:'TREND RULE',x:'Higher timeframe trend direction mein hi trade karo. Daily uptrend = sirf longs. Daily downtrend = sirf shorts.'}],
+    quiz:[{q:'Daily uptrend. 15min bearish chal raha hai. Kya karo?',opts:['15min short lo','Daily trend follow, 15min pullback pe long','Trade mat karo','Coin toss'],cor:1,exp:'HTF dominant. 15min bearishness = correction = long entry opportunity.'}]
+   },
+   {t:'Chart Patterns',time:'22 min',locked:true,script:'Head & Shoulders, Double Bottom, Bull Flag, Triangle — sab patterns market psychology ko represent karte hain.',kp:['H&S = bearish','Double Bottom = bullish','Flag = continuation','Triangle = compression'],content:[{t:'concept',l:'RULE',x:'Pattern complete hone se pehle enter mat karo. Confirmation ka wait karo.'}],quiz:[{q:'Bull Flag entry kab?',opts:['Flag start hote','Middle mein','Upper boundary break + close','Immediately'],cor:2,exp:'Confirmation: upper boundary break + close = entry.'}]},
+   {t:'Entry & Exit Mastery',time:'20 min',locked:true,script:'3 entry types: Aggressive, Confirmation, Retest. T1 pe partial exit + SL to breakeven.',kp:['3 entry types','T1: partial + SL to BE','Never move SL against','Trail at T2'],content:[{t:'warn',l:'⚠️ Rule',x:'SL ko kabhi loss direction mein mat move karo. <strong>Sirf profit direction mein trail karo.</strong>'}],quiz:[{q:'T1 hit. Kya karo?',opts:['Sab hold','40-50% exit + SL BE','Sab exit','SL neeche karo'],cor:1,exp:'Partial exit + SL to BE = risk-free remaining position.'}]},
+   {t:'Volume Analysis',time:'15 min',locked:true,script:'High volume = genuine move. Rising price + falling volume = weakness. VWAP = institutional benchmark.',kp:['High volume = real move','Falling volume = suspect','VWAP = institutional level'],content:[{t:'concept',l:'VWAP',x:'<strong>Above VWAP = bullish intraday. Below VWAP = bearish.</strong> Institutions use VWAP as reference.'}],quiz:[{q:'Rising price + falling volume. Matlab?',opts:['Strong trend','Weakness, reversal possible','Volume irrelevant','Short immediately'],cor:1,exp:'Divergence = institutional participation nahi. Unsustainable.'}]},
+   {t:'Risk Management',time:'18 min',locked:true,script:'1% rule: Max 1% risk per trade. Position size = Risk Amount / (Entry - SL). Daily limit 3%.',kp:['Max 1% per trade','Position size formula','Daily limit 3%','3 losses = stop'],content:[{t:'concept',l:'FORMULA',x:'Position Size = <strong>(Capital × Risk%) ÷ (Entry − Stop Loss)</strong><br>Example: ₹1L × 1% = ₹1,000 ÷ ₹150 = 6 units'}],quiz:[{q:'Capital ₹2L. Entry 48,000. SL 47,600. Max units?',opts:['10','5','20','1'],cor:1,exp:'₹2L × 1% = ₹2,000 ÷ ₹400 = 5 units.'}]},
+   {t:'Complete Trade Setup',time:'20 min',locked:true,script:'Trend + Level + Pattern + Volume + R:R + Position Size = complete professional trade.',kp:['All elements aligned','Min 1:2 R:R','Journal every trade'],content:[{t:'rules',l:'Checklist',items:[{n:'✅ Trend',d:'HTF direction confirm.'},{n:'✅ Key Level',d:'S/R jahan price aaya.'},{n:'✅ Pattern',d:'Reversal confirmation.'},{n:'✅ Position Size',d:'1% rule se calculate.'}]}],quiz:[{q:'R:R = 1:1.2. Trade lena chahiye?',opts:['Haan','Nahi, 1:2 minimum','SL tight karo','Half position'],cor:1,exp:'1:2 se kam = not profitable over time.'}]}
+  ]},
+ {id:'smc',title:'Smart Money Concepts',sub:'Institutions ke saath trade karo, unke against nahi',
+  icon:'🏦',color:'#a855f7',color2:'#ec4899',cat:'Intermediate',level:'Intermediate',
+  dur:'2h 45min',free:2,price:15000,rating:4.8,students:1890,best:true,
+  lessons:[
+   {t:'Smart Money Kya Hai?',time:'16 min',script:'Institutions ko 50,000 lots buy karne hain. Market order place karo toh price move ho jaayegi. Isliye woh liquidity create karte hain apne liye.\n\n3 phases:\n1. Accumulation — quietly position build karo\n2. Manipulation — retail ko wrong side pe le jaao (stop hunt)\n3. Distribution — price push karo aur position sell karo\n\nYe cycle continuously repeat hota hai. SMC sikha lo — ye dikh jaayega har chart pe.',kp:['Institutions = banks, funds, props','3 phases: Accum, Manip, Distrib','Stop hunts = liquidity grab','Retail stops = institutional fills'],content:[{t:'concept',l:'KEY INSIGHT',x:'Jab tumhara stop hit hota hai aur price turant reverse hoti hai — <strong>institutions ne tumhara stop use karke position fill kiya tha.</strong>'}],quiz:[{q:'Institution 10,000 crore NIFTY kaise buy karegi?',opts:['Market order se','Retail sells absorb karke engineered moves mein','Sirf limit orders','Possible nahi'],cor:1,exp:'Manufactured sell-offs create karte hain. Retail panic sells = institution ke buy fills.'}]},
+   {t:'Market Structure — BOS & CHoCH',time:'20 min',script:'BOS (Break of Structure): Uptrend mein last swing high break = bullish BOS. Trend continue.\n\nCHoCH (Change of Character): Uptrend mein last HL break = bearish CHoCH. Possible reversal — earlier warning.\n\nStructure reading = SMC ka foundation.',kp:['HH+HL = uptrend','LL+LH = downtrend','BOS = continuation','CHoCH = reversal warning'],content:[{t:'concept',l:'BOS vs CHoCH',x:'<strong>BOS:</strong> Trend continue. <strong>CHoCH:</strong> Trend shift warning. CHoCH earlier signal — act faster.'}],quiz:[{q:'Uptrend mein previous HL break ho gaya. Ye kya hai?',opts:['Bullish BOS','Bearish CHoCH — reversal possible','Normal pullback','Volume signal'],cor:1,exp:'Uptrend mein HL break = Bearish CHoCH. Structure shift.'}]},
+   {t:'Order Blocks',time:'22 min',locked:true,script:'Bullish OB = Bullish BOS se immediately pehle ki last bearish candle. Institution ne wahan buy kiya tha.',kp:['Bullish OB: last bearish before bullish BOS','First/second retest best','SL OB ke bahar'],content:[{t:'concept',l:'ORDER BLOCK',x:'BOS se immediately pehle ki <strong>last opposite candle</strong> = institutional entry zone.'}],quiz:[{q:'Bearish candle thi, phir 3 bullish ne BOS banaya. OB kaunsa?',opts:['Pehli bullish','Woh bearish candle','3 ka average','Koi OB nahi'],cor:1,exp:'Bullish OB = BOS se immediately pehle ki LAST bearish candle.'}]},
+   {t:'Fair Value Gaps',time:'18 min',locked:true,script:'FVG = 3-candle gap jahan koi trading nahi hui. C1 High < C3 Low = Bullish FVG. Price fill karne aati hai.',kp:['Bullish FVG: C1 high < C3 low','Price fill karne aati hai','OB + FVG = max confluence'],content:[{t:'concept',l:'FVG',x:'<strong>Bullish FVG:</strong> C1 High aur C3 Low ke beech gap = unfilled orders = price magnet.'}],quiz:[{q:'C1 high = 24500. C3 low = 24650. FVG kahan?',opts:['24500-24650 ke beech','C2 ke andar','C3 ke upar','Koi FVG nahi'],cor:0,exp:'Bullish FVG = C1 High se C3 Low ke beech 150 point gap.'}]},
+   {t:'Liquidity & Stop Hunts',time:'20 min',locked:true,script:'EQH/EQL = liquidity pools. Institutions inhe target karte hain. Sweep ke baad reversal = entry.',kp:['EQH = stops above','EQL = stops below','Post-sweep = entry'],content:[{t:'concept',l:'STOP HUNT',x:'Retail stops obvious levels pe. Institution <strong>spike karta hai</strong>, stops fill karta hai, phir reverse.'}],quiz:[{q:'3 baar 24400 support tha. SMC mein kya expect?',opts:['Very strong support','Sweep expected neeche phir reversal','Consolidation','Trend reversal'],cor:1,exp:'EQL at 24400 = massive stop cluster. Sweep phir reversal = long opportunity.'}]},
+   {t:'Premium & Discount Zones',time:'15 min',locked:true,script:'Range midpoint = 50%. Below = Discount (buy zone). Above = Premium (sell zone).',kp:['Below 50% = Discount','Above 50% = Premium','Long in Discount only','61.8% = deep discount'],content:[{t:'concept',l:'50% RULE',x:'<strong>Discount:</strong> Below midpoint — long entries. <strong>Premium:</strong> Above midpoint — short entries.'}],quiz:[{q:'Range 24000-25000. Price 24400. Long ke liye?',opts:['Premium — avoid','Discount — good for long','Fair value','Too risky'],cor:1,exp:'Midpoint = 24500. 24400 < 24500 = DISCOUNT. Long ke liye ideal.'}]},
+   {t:'Complete SMC Setup',time:'22 min',locked:true,script:'Structure + Discount + OB + FVG + Liquidity = complete SMC setup. Score karo. 4+ = trade lo.',kp:['HTF structure first','Discount zone confirm','OB + FVG confluence','Min 3 confluences'],content:[{t:'concept',l:'SCORING',x:'<strong>3:</strong> Consider. <strong>4:</strong> Good. <strong>5:</strong> Max size. <strong>1-2:</strong> Skip.'}],quiz:[{q:'CHoCH + Bearish OB Premium + EQL swept. Score?',opts:['1/5','2/5','4/5','5/5'],cor:2,exp:'Structure + OB + Premium + Liquidity = 4 confluences = 4/5.'}]},
+   {t:'SMC + PA Combined',time:'22 min',locked:true,script:'PA = kya ho raha hai. SMC = kyun ho raha hai. Dono saath = maximum probability.',kp:['PA = what, SMC = why','SMC zone + PA trigger','Paper trade pehle'],content:[{t:'warn',l:'Final Reminder',x:'Koi bhi system 100% nahi. <strong>Consistent execution + Risk management = Long-term success.</strong>'}],quiz:[{q:'5/5 setup. Result: loss. Kya karo?',opts:['System chhodo','Zyada size lo','Analyze + continue','Trading quit'],cor:2,exp:'Even best setups lose. 100 trades ka stats important.'}]}
+  ]},
+ {id:'options',title:'Options Trading Masterclass',sub:'NIFTY & BANKNIFTY options se consistent income',icon:'⚡',color:'#f59e0b',color2:'#ef4444',cat:'Intermediate',level:'Intermediate',dur:'3h 20min',free:2,price:15000,rating:4.9,students:3120,best:true,
+  lessons:[
+   {t:'Options Basics — Calls & Puts',time:'20 min',script:'Call Option: Right to BUY. Agar NIFTY upar jaaye toh Call buyer profit karta hai.\n\nPut Option: Right to SELL. Agar NIFTY neeche jaaye toh Put buyer profit karta hai.\n\nOption BUYER: Limited risk (premium), unlimited profit.\nOption SELLER: Limited profit (premium), higher risk.\n\nITM = Intrinsic value hai. ATM = Strike = current price. OTM = Only time value.',kp:['Call = right to buy, bullish','Put = right to sell, bearish','Buyer: limited risk','Seller: limited profit','ITM/ATM/OTM'],content:[{t:'concept',l:'CALL OPTION',x:'NIFTY 25000 pe. 25000 Call buy ki. NIFTY 25500 ho jaaye toh option ₹500 worth. <strong>Profit = Move - Premium Paid.</strong>'},{t:'warn',l:'⚠️ Time Decay',x:'Options mein <strong>time is against the buyer.</strong> Har din theta decay hoti hai. Direction + Timing dono sahi hone chahiye.'}],quiz:[{q:'NIFTY 24800. Tumhe lagta hai 25200 jaayega. Kya khareedoge?',opts:['24800 Put','24800 Call','Kuch nahi','Put sell karo'],cor:1,exp:'Bullish view = Call buy karo. 25200 aane pe 400 points ka intrinsic value.'}]},
+   {t:'Options Greeks Explained',time:'22 min',script:'Delta: NIFTY 1 point move pe option kitna move kare. ATM delta ≈ 0.5.\nTheta: Daily time decay. Buyers ka enemy, sellers ka friend.\nVega: VIX ke saath option price sensitivity.\nGamma: Delta ki rate of change — highest at ATM.',kp:['Delta: direction sensitivity','Theta: daily decay (buyer enemy)','Vega: volatility sensitivity','Gamma: delta rate of change'],content:[{t:'concept',l:'DELTA',x:'ATM Call delta ≈ 0.5. NIFTY 100 up = option ≈ 50 up. <strong>ATM ya 1-step ITM buy karo best delta ke liye.</strong>'},{t:'warn',l:'⚠️ Thursday',x:'<strong>Thursday ko option buy mat karo</strong> — massive theta decay on weekly expiry day.'}],quiz:[{q:'ATM Call delta 0.5. NIFTY 200 points up. Option kitna move karega?',opts:['200 points','50 points','100 points','Delta se link nahi'],cor:2,exp:'Delta 0.5 × 200 = 100 points option movement.'}]},
+   {t:'Option Chain Reading',time:'18 min',locked:true,script:'OI, Volume, LTP, IV — sab analyse karo. Max Pain, PCR ratio direction identify karne ke liye.',kp:['OI = outstanding contracts','PCR > 1 = bearish','Max Pain = expiry target','IV = cost of option'],content:[{t:'concept',l:'PCR',x:'<strong>PCR > 1.5:</strong> Extreme fear = contrarian bullish. <strong>PCR < 0.7:</strong> Extreme greed = contrarian bearish.'}],quiz:[{q:'25000 strike pe max Call OI. Kya suggest karta hai?',opts:['25000 strong support','25000 resistance — Call writing heavy','Rally guaranteed','Irrelevant'],cor:1,exp:'Max Call OI = strong resistance. Sellers ne protection rakha hai wahan.'}]},
+   {t:'Option Buying Strategies',time:'20 min',locked:true,script:'ATM/1-ITM calls ya puts. TradeMetrix signal aaya toh corresponding option buy karo.\nStraddle: ATM Call + ATM Put dono. Big move expect, direction nahi pata.',kp:['ATM ya 1-ITM buy karo','Min 2 weeks expiry','Straddle = big move play'],content:[{t:'concept',l:'SIGNAL TO OPTIONS',x:'TradeMetrix Long signal → Buy ATM Call. SL = 40-50% premium loss. Target = 2x premium.'}],quiz:[{q:'BANKNIFTY Short signal at 55000. Kya khareedoge?',opts:['55000 Call','55000 Put','Both','Wait'],cor:1,exp:'Short signal = Put buy karo.'}]},
+   {t:'Option Selling Strategies',time:'22 min',locked:true,script:'Iron Condor: OTM Call Sell + OTM Put Sell. Range-bound mein maximum profit.',kp:['Sellers collect premium','Iron Condor = range bound','Always hedge karo'],content:[{t:'warn',l:'⚠️ Risk',x:'Naked selling mein loss unlimited. <strong>Always hedge. Iron Condor use karo defined risk ke liye.</strong>'}],quiz:[{q:'Iron Condor kab best?',opts:['Trending market','Range-bound, low VIX','Expiry se 1 din pehle','News pe'],cor:1,exp:'Low VIX + range-bound = Iron Condor ideal.'}]},
+   {t:'Theta Decay Management',time:'16 min',locked:true,script:'Buyers: OTM mat khareedо. Min 15 days expiry. Sellers: Theta tumhara friend hai.',kp:['Buyers: min 15 days','Avoid OTM','Thursday = peak theta','Exit last week if buyer'],content:[{t:'concept',l:'DECAY',x:'Last week mein theta decay <strong>exponential</strong> hoti hai. Buyers ke liye most risky period.'}],quiz:[{q:'Monthly call buy ki 20 din pehle. 3 din bache. Kya karo?',opts:['Hold expiry tak','Exit karo — theta bahut tez','Aur buy karo','Hedge lo'],cor:1,exp:'Last 3 days = exponential decay. Remaining value ke saath exit karo.'}]},
+   {t:'Expiry Day Strategies',time:'18 min',locked:true,script:'Expiry day: high gamma, fast moves, Max Pain concept. Low VIX + small opening range = straddle sell opportunity.',kp:['Expiry = high gamma','Max Pain gravitates price','Low VIX + range = sell straddle'],content:[{t:'concept',l:'MAX PAIN',x:'Max Pain = level jahan maximum options expire worthless. Price tends to gravitate here on expiry.'}],quiz:[{q:'NIFTY weekly expiry. VIX 12. Opening range small. Strategy?',opts:['Aggressive call buy','ATM Straddle Sell','Kuch nahi','Put buy'],cor:1,exp:'Low VIX + small range = straddle sell. Both expire worthless = profit.'}]},
+   {t:'Complete Options Trade Plan',time:'20 min',locked:true,script:'TradeMetrix signal → ATM/1-ITM option → Min 2 weeks expiry → 40-50% SL → 2x target → Max 2% capital.',kp:['Signal → ATM option','Min 2 weeks expiry','SL: 40-50% premium','Target: 2x-3x','Max 2% capital'],content:[{t:'rules',l:'Checklist',items:[{n:'✅ Signal',d:'Long = Call. Short = Put.'},{n:'✅ Strike',d:'ATM ya 1-step ITM only.'},{n:'✅ Expiry',d:'Min 2 weeks out.'},{n:'✅ Exit',d:'40-50% loss exit. 2x book 50%.'}]}],quiz:[{q:'Swing Long NIFTY at 24800. Best option?',opts:['24600 deep ITM','24800 ATM Call, 2+ weeks expiry','24900 OTM','25200 far OTM'],cor:1,exp:'ATM + 2 weeks = best delta, manageable theta, reasonable premium.'}]}
+  ]},
+ {id:'scalping',title:'Intraday & Scalping Strategies',sub:'NIFTY BANKNIFTY pe daily consistent profits',icon:'⚔️',color:'#22c55e',color2:'#16a34a',cat:'Intermediate',level:'Intermediate',dur:'3h 00min',free:2,price:15000,rating:4.8,students:2780,
+  lessons:[
+   {t:'Scalping Mindset & Setup',time:'18 min',script:'Scalping = disciplined approach. Process pe focus karo, profit pe nahi. Pre-market prep karo — levels pehle se draw karo.',kp:['Process pe focus','Pre-market prep essential','Fast broker mandatory','Defined setups only'],content:[{t:'concept',l:'SETUP',x:'<strong>Essentials:</strong> Fast internet, Zerodha/Dhan, pre-drawn levels, risk defined BEFORE market opens.'}],quiz:[{q:'Scalping mein sabse important cheez?',opts:['Multiple monitors','Pre-defined setup + discipline','Expensive software','Bahut saare trades'],cor:1,exp:'Pre-defined setup + discipline = consistency. Bina plan ke = gambling.'}]},
+   {t:'Opening Range Breakout',time:'20 min',script:'9:15-9:30 AM ka range = Opening Range.\n9:30 ke baad:\n• Price ORB high ke upar close kare = Long\n• Price ORB low ke neeche close kare = Short\n\nTarget = range width. SL = opposite end.',kp:['9:15-9:30 range mark karo','Breakout above = Long','Breakout below = Short','Target = range width'],content:[{t:'concept',l:'ORB',x:'<strong>Long:</strong> 9:30 ke baad ORB high ke upar close. <strong>Short:</strong> ORB low ke neeche close. Confirmation = candle close.'},{t:'warn',l:'⚠️ Avoid ORB on',x:'High impact news days (RBI, Fed). Very large range (>250 pts NIFTY). Big gap up/down (>0.5%).'}],quiz:[{q:'NIFTY range 9:30 tak: 24700-24850 (150 pts). 9:35 pe 24860 close. Kya karo?',opts:['Short lo','Long entry, SL 24700, target 25000','Wait karo','Range badi hai skip'],cor:1,exp:'Breakout above 24850 → Long. SL = ORB low 24700. Target = 24850+150 = 25000.'}]},
+   {t:'VWAP Reversal Strategy',time:'17 min',locked:true,script:'Price VWAP se bahut neeche chali gayi = oversold intraday. VWAP reversion trade.',kp:['VWAP = institutional benchmark','Far below = oversold','Reversion = high probability','Range-bound days best'],content:[{t:'concept',l:'VWAP MEAN REVERSION',x:'Extreme deviation from VWAP = reversion opportunity. <strong>Works best in range-bound, not strong trending days.</strong>'}],quiz:[{q:'NIFTY VWAP 24800. Price 24600 (1% below). Kya signal?',opts:['Short karo','Long — VWAP reversion play','Wait','No signal'],cor:1,exp:'Price 1% below VWAP = extreme deviation. VWAP reversion long trade.'}]},
+   {t:'Gap Up / Gap Down Trading',time:'18 min',locked:true,script:'Weak gap (low volume) = fill play — fade the gap. Strong gap (high volume) = go with gap.',kp:['Weak gap = fill play','Strong gap = go play','Volume = key differentiator','Wait first 30 min'],content:[{t:'concept',l:'GAP RULES',x:'<strong>Fill:</strong> Weak gap → fade it. <strong>Go:</strong> Strong gap → trade with direction. Volume decides.'}],quiz:[{q:'NIFTY 0.8% gap up, volume below average. Strategy?',opts:['Long — gap and go','Short — gap fill likely','ORB wait','Kuch mat karo'],cor:1,exp:'Low volume gap = weak, likely to fill. Short with SL above gap high.'}]},
+   {t:'15min Momentum Strategy',time:'19 min',locked:true,script:'EMA 9/21 crossover + VWAP + Volume = momentum trade.',kp:['EMA 9/21 crossover','VWAP filter essential','Volume confirm','Trail with EMA 21'],content:[{t:'concept',l:'MOMENTUM',x:'<strong>Long:</strong> EMA 9 > EMA 21 + Price > VWAP + Volume > avg. All 3 align = high probability.'}],quiz:[{q:'EMA 9 > EMA 21. Price below VWAP. Long lo?',opts:['Haan, EMA strong','Nahi, VWAP fail — wait','Short lo','Ignore VWAP'],cor:1,exp:'VWAP filter fail. Wait for all 3 conditions to align.'}]},
+   {t:'F&O Scalping Techniques',time:'20 min',locked:true,script:'Options scalping: ATM options only. Quick in-out within 30-60 minutes. Low VIX best.',kp:['ATM options only','Quick < 60 min hold','Low VIX best','Never OTM for scalping'],content:[{t:'warn',l:'⚠️ Options Scalping',x:'ATM pe bhi <strong>intraday theta decay hoti hai.</strong> Quick in-out — 30-60 min max. Overnight kabhi nahi.'}],quiz:[{q:'Options scalping ke liye best?',opts:['Deep OTM call','ATM call','Previous week expiry','Far OTM'],cor:1,exp:'ATM = best delta + liquid + reasonable theta. Best scalping choice.'}]},
+   {t:'News-Based Intraday Plays',time:'17 min',locked:true,script:'Pre-event: Straddle play. Post-event: directional after clarity. 15 min before/after = no trade zone.',kp:['Pre-event: straddle','Post-event: directional','15 min no-trade zone','React, dont predict'],content:[{t:'concept',l:'NEWS RULE',x:'<strong>Never predict. React karo.</strong> News ke 15-20 min baad stabilization. Tab direction mein trade karo.'}],quiz:[{q:'RBI announcement 10 AM. Plan?',opts:['9:50 aggressive trade','9:50 straddle','10:15-20 pe trade','Sab kuch trade karo'],cor:2,exp:'React, predict mat. 10:15-20 mein stabilization ke baad direction mein trade.'}]},
+   {t:'Daily Routine',time:'15 min',locked:true,script:'Pre-market (8:30-9:15): Global cues, levels draw, setups identify.\nDuring: Execute only. No revenge.\nPost (3:30-4): Journal update.',kp:['8:30 AM global check','9:00 AM levels drawn','Post 3:30 journal','Sunday planning'],content:[{t:'rules',l:'Routine',items:[{n:'8:30 AM',d:'SGX NIFTY, Dow futures, crude, DXY.'},{n:'8:45 AM',d:'S/R levels + OB zones draw karo.'},{n:'9:00 AM',d:'Watchlist + entry/SL/target predecide.'},{n:'Post 3:30',d:'Journal har trade. Result + lesson.'}]}],quiz:[{q:'Sabse important pre-market activity?',opts:['News padhna','Levels draw + targets predecide','App update','Social media'],cor:1,exp:'Pre-defined levels = mechanical execution in market. Market mein sochna = emotional.'}]}
+  ]},
+ {id:'psychology',title:'Trading Psychology & Discipline',sub:'Emotional trading band karo — system follow karo',icon:'🧠',color:'#f43f5e',color2:'#e11d48',cat:'Foundation',level:'All Levels',dur:'2h 10min',free:2,price:15000,rating:4.9,students:4210,best:true,
+  lessons:[
+   {t:'Why 90% Traders Fail',time:'18 min',script:'90% traders lose money. Reason = psychology, not strategy.\n\nWinning traders: quickly cut losses, let winners run.\nLosing traders: hold losers (hope), quickly cut winners (fear).\n\nYe Loss Aversion hai — human brain ki wiring. Trading mein ye enemy hai.',kp:['90% fail — mostly psychology','Loss aversion = natural instinct','Winners cut fast, hold winners','Losers do opposite — human nature'],content:[{t:'concept',l:'LOSS AVERSION',x:'Losing ₹1000 ka pain ≈ double pleasure of gaining ₹1000. <strong>Isliye traders losers hold karte hain aur winners jaldi book karte hain.</strong>'}],quiz:[{q:'58% win rate. Consistently losing. Why?',opts:['Strategy kharab','Average loss > average win','Market samajh nahi','Software problem'],cor:1,exp:'58% win rate + bad R:R = net negative. Win rate alone meaningless. R:R more important.'}]},
+   {t:'Fear & Greed — Identify Karo',time:'20 min',script:'FOMO: Setup miss, price upar ja raha hai, chase karo bina setup ke = loss.\n\nFear of Losing: Perfect setup lekin enter nahi karte.\n\nGreed: Target hit ke baad bhi hold, ya oversized position "sure shot" pe.\n\nSolution: Journal mein emotion note karo har trade ke saath.',kp:['FOMO = chasing = losses','Fear = missing good setups','Greed = holding past target','Journal emotions always'],content:[{t:'concept',l:'FOMO SOLUTION',x:'FOMO feel ho raha hai? <strong>Rule: Agar setup checklist mein nahi, main trade nahi lunga.</strong> Ek trade miss karna okay hai.'},{t:'concept',l:'FEAR SOLUTION',x:'Setup perfect hai lekin enter nahi ho pa rahe? <strong>Reduce size to 25% normal.</strong> Less emotional pressure = easier entry.'}],quiz:[{q:'NIFTY rapidly up. Setup nahi. FOMO feel ho raha hai. Kya karo?',opts:['Immediately buy','Note karo "FOMO here" aur move on','Half position','Short lo'],cor:1,exp:'FOMO pe kabhi trade mat lo. Journal mein note karo. Awareness = FOMO cure ka pehla step.'}]},
+   {t:'Revenge Trading — Kaise Band Karo',time:'18 min',locked:true,script:'Loss → Anger → Recovery urge → Oversized trade → Bigger loss. Ye cycle break karo.\n\nRule: 3 consecutive losses = mandatory stop for the day.',kp:['Revenge = emotional, no setup','3 losses = mandatory break','Physical activity helps reset'],content:[{t:'warn',l:'Revenge Pattern',x:'Loss → Anger → Big trade → Bigger loss. <strong>After 3rd loss: STOP. No questions asked.</strong>'}],quiz:[{q:'2 consecutive losses. 3rd small setup dikha. Kya karo?',opts:['Lo — 3rd mein recover','Strict criteria check. Doubt = skip','Oversized lo','Reverse karo'],cor:1,exp:'2 losses ke baad brain recovery mode. Strict check. Doubt hai = skip.'}]},
+   {t:'Building a Trading Routine',time:'17 min',locked:true,script:'Routine = automation. Automatic good decisions = less emotional decisions.\n\nMorning ritual: Same time, exercise, structured analysis, no news overload.',kp:['Routine reduces emotional decisions','Morning prep before market','Exercise/meditation helps','End-of-day review sacred'],content:[{t:'rules',l:'Daily Routine',items:[{n:'7:30 AM',d:'Wake up, exercise 20 min.'},{n:'8:30 AM',d:'Pre-market analysis structured.'},{n:'9:15-3:30',d:'Execute defined setups only.'},{n:'3:30-4:00',d:'Post-market journal.'}]}],quiz:[{q:'Most effective habit for trading psychology?',opts:['Zyada screens','Daily journal + weekly review','Multiple monitors','Social media groups'],cor:1,exp:'Journal + weekly review = self-awareness = pattern recognition in mistakes = improvement.'}]},
+   {t:'Journaling System That Works',time:'16 min',locked:true,script:'Complete journal: Date, setup, entry, SL, target, result, emotion, lesson.\n\nWeekly: Win rate, avg R, biggest mistake, one fix for next week.',kp:['Record emotion with every trade','R multiple > rupees','Weekly pattern analysis'],content:[{t:'concept',l:'TEMPLATE',x:'<strong>Per Trade:</strong> Setup | Entry/SL/Target | Result (R) | Emotion | Lesson<br><strong>Weekly:</strong> Win rate | Avg R | Mistake | One fix'}],quiz:[{q:'Journal mein kya miss karte ho most likely?',opts:['Trade price','Emotion before/during trade','Date','P&L in rupees'],cor:1,exp:'Emotional state = pattern behind mistakes. "3 revenge trades after loss" sirf emotional journal se milega.'}]},
+   {t:'Drawdown Recovery Mindset',time:'17 min',locked:true,script:'10% drawdown = 50% size pe aa jao. 20% drawdown = 25% size.\n\nNever increase size in drawdown to recover — ye account destroyer hai.',kp:['Reduce size in drawdown','10% drawdown = 50% size','Accept losses as cost','Small wins rebuild confidence'],content:[{t:'concept',l:'ANTI-MARTINGALE',x:'Losing streak mein size <strong>BADHAO NAHI.</strong> Rule: 3 consecutive losses → 50% normal size until 2 consecutive wins.'}],quiz:[{q:'10% drawdown aa gaya. Kya karo?',opts:['Double size recover ke liye','Same size continue','50% size + system continue','Trading band karo'],cor:2,exp:'Anti-martingale: 50% size pe aao. Confidence rebuild karo. Never increase size to recover.'}]},
+   {t:'Long-term Consistency Framework',time:'16 min',locked:true,script:'Process goals vs outcome goals.\n\n"Main 1% se zyada risk nahi karunga" = process goal.\n"Main ₹10,000 kamaaunga aaj" = outcome goal.\n\nProcess goals pe focus karo — outcomes follow karte hain.',kp:['Process goals > outcome goals','Consistency over 100+ trades','1% improvement per week','Trading = marathon'],content:[{t:'concept',l:'COMPOUND',x:'1% better per week × 52 weeks = 67% better in a year. <strong>One improvement per week. Mastered. Then next.</strong>'}],quiz:[{q:'"Aaj ₹5000 kamaaunga" — kaunsa goal type?',opts:['Process goal — good','Outcome goal — market control nahi','Both','Not a goal'],cor:1,exp:'Outcome = market control nahi. Process goal better: "Sirf high-quality setups lunga." Outcomes follow.'}]}
+  ]},
+ {id:'swing',title:'Swing Trading Mastery',sub:'2-10 din positions hold karke maximum returns',icon:'🎯',color:'#8b5cf6',color2:'#6d28d9',cat:'Intermediate',level:'Intermediate',dur:'2h 30min',free:2,price:15000,rating:4.7,students:1560,
+  lessons:[
+   {t:'Swing Trading Philosophy',time:'15 min',script:'Swing = 2-10 days hold. Intraday noise se upar bigger moves capture karo.\nScalping vs Swing: Scalping = 10-50 pts, multiple times/day. Swing = 300-1000 pts, 2-3 trades/week.',kp:['2-10 days hold','Bigger moves, less frequency','Less screen time','Overnight risk managed'],content:[{t:'concept',l:'ADVANTAGE',x:'Swing captures <strong>full impulse moves</strong> in a trend. Enter on pullback, ride next impulse. Less time, more profit potential.'}],quiz:[{q:'Swing ka main advantage?',opts:['Less capital','Bigger moves, less screen time','No risk','Works without analysis'],cor:1,exp:'Swing: fewer but larger trades. Less screen time. Perfect for full-time job wale traders.'}]},
+   {t:'Weekly Chart Analysis',time:'22 min',script:'Weekly = big picture + major S/R.\nDaily = entry zone identification.\n4H = entry trigger.\n\nTop-down approach: Weekly → Daily → 4H.',kp:['Weekly = big picture','Daily = zone','4H = trigger','HTF to LTF flow'],content:[{t:'concept',l:'TOP-DOWN',x:'<strong>Weekly:</strong> Bullish? Major levels? → <strong>Daily:</strong> OB/FVG? Discount? → <strong>4H:</strong> Reversal candle? → Entry.'},{t:'warn',l:'⚠️ Weekly S/R',x:'Weekly chart ke S/R = market ke strongest levels. <strong>Kabhi ignore mat karo.</strong>'}],quiz:[{q:'Swing entry timing kaunse chart pe?',opts:['Weekly','Monthly','4H (after Weekly+Daily analysis)','1min'],cor:2,exp:'Top-down: Weekly bias → Daily zone → 4H entry trigger. Not weekly (too slow) or 1min (too noisy).'}]},
+   {t:'Sector Rotation',time:'18 min',locked:true,script:'Different sectors outperform in different economic cycles. Rate cuts → Banking outperform.',kp:['Sectors rotate','FII flow = first mover','IT + USD relationship','Banking + rates relationship'],content:[{t:'concept',l:'ROTATION',x:'Rate cuts expected → <strong>Banking sector outperform.</strong> IT rally → global growth positive → market follow.'}],quiz:[{q:'RBI rate cut expectations badh rahi hain. Kaunsa sector?',opts:['IT','Banking & Financial','Pharma','FMCG'],cor:1,exp:'Rate cut = Banking biggest beneficiary. Better NIMs, credit growth. Bank NIFTY typically rallies 2-4%.'}]},
+   {t:'Swing Entry Triggers',time:'20 min',locked:true,script:'EOD entry: Daily chart pe 3:15-3:28 PM check. Setup confirm? Entry lo before close.',kp:['EOD entry most reliable','Daily close confirmation','OB/FVG + reversal','Volume confirm'],content:[{t:'concept',l:'EOD ENTRY',x:'3:20-3:28 PM: Daily candle confirm ho chuka. <strong>Enter before close.</strong> No guessing — you see actual daily close.'}],quiz:[{q:'Swing entry perfect timing?',opts:['9:15 AM immediately','3:20 PM daily setup confirm','Any time','Monday morning only'],cor:1,exp:'EOD near 3:20-3:28 = best swing entry. Daily candle confirmed. Professional approach.'}]},
+   {t:'Multi-day Position Management',time:'18 min',locked:true,script:'Har roz check karo: structure intact? SL valid? Trail karo.\nOvernight risk: smaller position size. SL se neeche kabhi mat jaane do.',kp:['Daily check only','Trail SL as price moves','Partial at resistance','Never increase SL'],content:[{t:'rules',l:'Daily Management',items:[{n:'9:30 AM',d:'Structure intact? SL valid?'},{n:'Intraday',d:'Major news watch. Dont micromanage.'},{n:'3:00 PM',d:'Near resistance? Partial exit.'},{n:'3:20 PM',d:'Trail SL to recent swing low.'}]}],quiz:[{q:'Swing trade profitable. Major resistance karib. Kya karo?',opts:['Sab hold target tak','20-30% partial exit. Trail SL rest.','Sab exit resistance pe','Aur add karo'],cor:1,exp:'Partial at resistance = smart. 20-30% book + trail SL. Rest hold agar breakout.'}]},
+   {t:'Earnings Play Strategy',time:'17 min',locked:true,script:'Pre-earnings momentum ya post-earnings reaction. Holding through results = HIGH RISK.',kp:['Pre-earnings: ride momentum','Post-earnings: buy retracement','Avoid holding through results','Options better for earnings'],content:[{t:'warn',l:'⚠️ Earnings Risk',x:'Stock through earnings = gap 5-10% possible. Either <strong>use options (defined risk) ya close before result.</strong>'}],quiz:[{q:'Infosys results kal. Long ho. Safest action?',opts:['Hold — results achhe honge','Close before results','Add more','Straddle convert'],cor:3,exp:'Straddle = directional to volatility bet. Big move either way = profit. Better than naked long.'}]},
+   {t:'Swing in F&O',time:'18 min',locked:true,script:'Swing options: ATM, min 3-4 weeks expiry, delta > 0.4. Hold 2-7 days.',kp:['Monthly expiry for swings','ATM/ITM — not OTM','SL on underlying price','Exit before last week'],content:[{t:'concept',l:'SWING OPTIONS',x:'3-7 day swing: <strong>Monthly expiry ATM, delta 0.4+.</strong> Enough time + good participation + no excessive theta.'}],quiz:[{q:'7-day swing ke liye best option?',opts:['Weekly expiry ATM','Monthly expiry ATM','Far OTM','Previous month'],cor:1,exp:'Monthly + ATM = correct. Weekly pe massive theta in 7 days. Monthly gives time.'}]},
+   {t:'Swing Trade Journal',time:'16 min',locked:true,script:'Extra fields: days held, catalyst, per-day management notes, planned vs actual R:R.',kp:['Days held tracking','Catalyst type analysis','Planned vs actual R:R','Monthly swing stats'],content:[{t:'concept',l:'TEMPLATE',x:'<strong>Entry:</strong> Date | Price | Trigger | Expected days<br><strong>Daily:</strong> Highs/Lows | Actions<br><strong>Exit:</strong> Date | Price | R achieved | Lesson'}],quiz:[{q:'Swing journal mein unique field kaunsa?',opts:['Entry price','Catalyst + expected hold duration','Broker name','Setup name'],cor:1,exp:'Catalyst + hold duration = swing specific. "Expected 5 days, held 2 because structure broke" = key learning.'}]}
+  ]},
+ {id:'algo',title:'Algo Trading with TradeMetrix',sub:'Apni strategy automate karo — 0.02s mein execute',icon:'🤖',color:'#06b6d4',color2:'#3b82f6',cat:'Advanced',level:'Advanced',dur:'2h 50min',free:1,price:15000,rating:4.7,students:980,
+  lessons:[
+   {t:'Algo Trading Kya Hai?',time:'18 min',script:'Algo trading = apne rules code mein convert karo aur computer automatically execute kare.\n\nFlow: TradeMetrix Signal → TradingView Alert → Webhook → Server → Broker API → Order in 0.02s.\n\nBenefits: No emotion, 24/7, consistent execution.',kp:['Emotion-free execution','TradeMetrix → Webhook → Broker','0.02s execution','Backtesting possible'],content:[{t:'concept',l:'FLOW',x:'TradeMetrix Pro → TradingView Alert → <strong>Webhook</strong> → Your Server → Broker API → Order Executed'}],quiz:[{q:'Algo trading ka sabse bada advantage?',opts:['Always profitable','Emotion-free consistent execution','No risk','Free software'],cor:1,exp:'Algo = emotion-free. Greed, fear, FOMO remove. Defined rules exactly follow hote hain.'}]},
+   {t:'Broker API Integration',time:'22 min',locked:true,script:'Zerodha Kite API, Dhan API, Fyers API — teeno available.\nKiteConnect, Dhan library Python mein available.',kp:['Zerodha Kite — most popular','Dhan — better rate limits','Daily access token refresh','Paper trading first'],content:[{t:'concept',l:'API FLOW',x:'1. API Key + Secret generate. 2. Daily access token. 3. Library install. 4. <strong>place_order() call on signal.</strong>'}],quiz:[{q:'Zerodha access token kitni baar refresh?',opts:['Weekly','Daily','Monthly','Never expires'],cor:1,exp:'Zerodha access token daily expire hota hai. Har din refresh karna hota hai.'}]},
+   {t:'Webhook Setup & Testing',time:'20 min',locked:true,script:'Flask/FastAPI server jo webhooks receive kare. Ngrok for local testing. Railway/AWS production.',kp:['Flask server setup','Ngrok local testing','Railway for production','Log everything'],content:[{t:'concept',l:'PAYLOAD',x:'TradingView Webhook JSON: {"action":"BUY","ticker":"{{ticker}}","close":"{{close}}","time":"{{time}}"}'}],quiz:[{q:'Webhook local testing ke liye?',opts:['AWS directly','Ngrok','VPS rent','Not possible'],cor:1,exp:'Ngrok = free tunnel local server to internet. Perfect for webhook testing.'}]},
+   {t:'Strategy Automation Logic',time:'22 min',locked:true,script:'Signal receive → Validate → Position check → Size calculate → Place order → Log.',kp:['Validate every signal','Check existing positions','Dynamic size','Error handling essential'],content:[{t:'rules',l:'Checklist',items:[{n:'Validation',d:'Direction, ticker, timestamp check.'},{n:'Position check',d:'Already in trade? Skip.'},{n:'Size',d:'Dynamic capital + risk %.'},{n:'Error handling',d:'API fail? Log + alert. Never silent.'}]}],quiz:[{q:'Same signal 2 baar aaya. Kya ho?',opts:['2 positions open','Duplicate detect — sirf pehla execute','Crash','Manual intervention'],cor:1,exp:'Duplicate detection essential. Already in trade = skip. Double position = unintended risk.'}]},
+   {t:'Risk Controls in Algo',time:'18 min',locked:true,script:'Daily loss limit, max position size, kill switch, time restrictions, instrument whitelist — sab code mein hardcode karo.',kp:['Daily loss limit in code','Kill switch must','Time restrictions','Instrument whitelist'],content:[{t:'warn',l:'⚠️ Critical',x:'Without risk controls, a bug ya unexpected market = continuous losses. <strong>Max loss + kill switch + position limits: always hard-coded.</strong>'}],quiz:[{q:'Kill switch kab use karein?',opts:['Kabhi nahi','Unexpected behavior ya large unexpected loss pe','Only 3:30 PM','Weekly maintenance'],cor:1,exp:'Kill switch = emergency stop. Unexpected behavior = immediately stop. Diagnose karo phir restart.'}]},
+   {t:'Backtesting on TradingView',time:'20 min',locked:true,script:'Strategy Tester: Win rate, Profit Factor, Max Drawdown check karo.\nOut-of-sample testing essential — avoid curve fitting.',kp:['In-sample vs out-of-sample','Profit factor > 1.5','Max drawdown < 15%','Paper trade before live'],content:[{t:'concept',l:'KEY METRICS',x:'<strong>Profit Factor:</strong> Gross Profit ÷ Loss > 1.5. <strong>Max Drawdown:</strong> < 15%. <strong>Expectancy:</strong> (WR × Avg Win) - (LR × Avg Loss) > 0.'}],quiz:[{q:'Backtest: 72% WR, PF 3.2, DD 8%, 2019-2021. Immediately live?',opts:['Haan — excellent','Nahi — out-of-sample test pehle','Nahi — too good suspicious','Haan — 2yr enough'],cor:1,exp:'2019-2021 = in-sample. 2022-2024 out-of-sample test karo pehle. Paper trade then small capital.'}]},
+   {t:'Deployment Checklist',time:'18 min',locked:true,script:'Paper trade 2 weeks → Small capital → Full capital.\nMonitoring: Daily P&L check. Weekly review. Monthly optimization.',kp:['Paper trade 2 weeks min','Small capital next','Monitoring setup','Kill switch tested'],content:[{t:'rules',l:'Go-Live',items:[{n:'✅ Paper 2 weeks',d:'Consistent results. No unexpected behavior.'},{n:'✅ Kill switch',d:'Tested and working.'},{n:'✅ API keys secure',d:'Environment variables, not in code.'},{n:'✅ Small capital',d:'10% intended capital first month.'}]}],quiz:[{q:'Production deploy se pehle last critical step?',opts:['API docs padhna','Kill switch test','More backtesting','Website redesign'],cor:1,exp:'Kill switch test = confirm emergency stop kaam karta hai. False security = potential disaster.'}]},
+   {t:'Live Monitoring & Optimization',time:'18 min',locked:true,script:'Daily P&L alerts, weekly performance review, monthly parameter optimization.\nDont over-optimize — let the edge compound.',kp:['Daily automated alerts','Weekly manual review','Monthly optimization','Dont over-fit live'],content:[{t:'concept',l:'MONITORING',x:'Agar monthly live performance in-sample backtest se drastically different hai = <strong>review karo logic ya market regime change hua hai.</strong>'}],quiz:[{q:'Live algo monthly loss aya consistently. Kya karo?',opts:['Ignore — drawdown normal','Parameters aggressively optimize','Reduce size + review logic + test new params paper first','More capital dalo'],cor:2,exp:'Reduce size (protect capital) + review logic + test changes paper. Never live optimize blindly.'}]}
+  ]},
+ {id:'macro',title:'Macro & Fundamental Analysis',sub:'RBI, Fed, CPI, GDP — market move kyun hota hai',icon:'🌍',color:'#0ea5e9',color2:'#0284c7',cat:'Advanced',level:'Advanced',dur:'2h 15min',free:1,price:15000,rating:4.6,students:870,
+  lessons:[
+   {t:'Indian Economy Basics for Traders',time:'18 min',script:'5 key macro factors:\n1. RBI Rates: Cut = bullish, Hike = bearish\n2. Inflation (CPI): High = bearish, Low = bullish\n3. FII Flow: Buying = bullish, Selling = bearish\n4. USD/INR: Strong rupee = bullish, Weak = bearish\n5. Crude Oil: Up = bearish India, Down = bullish',kp:['RBI rates most direct impact','FII flow real-time indicator','USD/INR = FII signal','Crude = inflation proxy','5 factors = 80% of moves'],content:[{t:'concept',l:'5 KEY FACTORS',x:'<strong>RBI Up = bearish. Down = bullish.</strong><br><strong>FII Buy = bullish. Sell = bearish.</strong><br><strong>Crude Up = bearish India.</strong>'}],quiz:[{q:'Crude oil 20% spike. India markets pe?',opts:['Bullish — oil companies profit','Bearish — inflation, RBI hawkish, FII outflow','No impact','Neutral'],cor:1,exp:'India 85% oil import. Crude 20% up = inflation = rate hike possible = bearish.'}]},
+   {t:'RBI Policy & Market Impact',time:'20 min',locked:true,script:'RBI MPC: 6 meetings/year. Repo rate decision = most important.\nRate cut → Banking stocks rally, bond yields fall, housing stocks benefit.',kp:['6 meetings per year','Rate cut = banking bullish','Rate hike = rate-sensitive bearish','Stance matters too'],content:[{t:'concept',l:'RATE SENSITIVE',x:'<strong>Rate Cut Benefits:</strong> Banking, NBFC, Real Estate, Auto, Housing.<br><strong>Less Affected:</strong> IT, Pharma, FMCG.'}],quiz:[{q:'RBI unexpected 50bps rate cut. Kaunsa sector sabse zyada?',opts:['IT','Banking & NBFC','Pharma','Export companies'],cor:1,exp:'Rate cut = Banking biggest beneficiary. Better NIMs, credit growth. Bank NIFTY typically 2-4% rally.'}]},
+   {t:'US Fed Effect on Indian Markets',time:'18 min',locked:true,script:'Fed hawkish → Dollar strong → INR weak → FII India se nikle → NIFTY down.\nFed dovish → Dollar weak → INR strong → FII India aaye → NIFTY up.',kp:['Fed hawkish = FII outflow','Fed dovish = FII inflow','Dollar strength = INR weak','Track Fed calendar'],content:[{t:'concept',l:'FED-INDIA',x:'US Fed Rate Up → Dollar Strong → INR Weak → <strong>FII sell India → NIFTY down.</strong> Very consistent historical pattern.'}],quiz:[{q:'US Fed hawkish stance. India pe?',opts:['NIFTY rally','NIFTY correction — FII outflow likely','No impact','IT stocks up'],cor:1,exp:'Hawkish Fed = dollar strengthens = FII exit emerging markets = NIFTY selling pressure.'}]},
+   {t:'Inflation Data Trading',time:'17 min',locked:true,script:'India CPI monthly ≈ 12th. Consensus vs actual = market reaction.\nBelow estimate = positive surprise = markets up. Above = negative = markets down.',kp:['CPI monthly ~12th','Consensus vs actual matters','Below estimate = bullish','Above estimate = bearish'],content:[{t:'concept',l:'CONSENSUS',x:'<strong>Trade the surprise.</strong> 4.9% actual vs 5.5% consensus = positive surprise = bullish. Absolute level less important than relative to expectation.'}],quiz:[{q:'Consensus CPI 5.5%. Actual 4.9%. Market reaction?',opts:['Bearish — 4.9% still high','Bullish — better than expected','No reaction','Cannot predict'],cor:1,exp:'Positive surprise = rate cut hopes = markets rally. Surprise direction > absolute level.'}]},
+   {t:'GDP & Earnings Season',time:'16 min',locked:true,script:'Strong GDP = corporate earnings growth = stocks bullish.\nEPS beat/miss vs estimate = stock impact. Guidance = more important than current results.',kp:['GDP > 7% = bullish','Earnings season key','Guidance > current results','FII earnings watch'],content:[{t:'concept',l:'GUIDANCE RULE',x:'<strong>Beat + raised guidance</strong> = 5-10% up. <strong>Miss + lowered guidance</strong> = 8-15% down. Guidance is everything.'}],quiz:[{q:'TCS earnings beat kiya but guidance lowered. Stock?',opts:['Strong rally','Decline — guidance cut concern','No change','Management comments only'],cor:1,exp:'Beat + guidance cut = net negative. Markets forward looking. Lower guidance = analyst downgrades.'}]},
+   {t:'FII/DII Flow Analysis',time:'17 min',locked:true,script:'NSDL pe daily FII/DII data. 10+ consecutive days FII buying = strong rally signal.\nBoth selling = severe correction risk.',kp:['NSDL daily data','10+ days FII buying = signal','FII+DII both = strongest bull','Both selling = severe correction'],content:[{t:'concept',l:'FII TOOL',x:'NSDL.com pe daily data. <strong>Consecutive 10+ days FII buying = NIFTY rally confirmation.</strong> Weekly cumulative > single day.'}],quiz:[{q:'FII ne 15 sessions selling ki. DII ne buying. Market mein?',opts:['Strong rally','Sideways to slight negative','Free fall','Cannot predict'],cor:1,exp:'FII selling + DII buying = range-bound ya mildly negative. DII cushions but rally hard without FII.'}]},
+   {t:'Global Macro Calendar',time:'15 min',locked:true,script:'Har Sunday: Next week ke events plan karo. Investing.com Economic Calendar use karo.\nHigh impact days pe: position size reduce karo.',kp:['Sunday planning mandatory','Investing.com calendar','High impact = reduce size','US Jobs = global mover'],content:[{t:'rules',l:'Weekly Prep',items:[{n:'Sunday evening',d:'Check investing.com for next week.'},{n:'Mark HIGH impact',d:'US CPI, Fed, India RBI, CPI, GDP.'},{n:'Event days',d:'Reduce size, no new swings, tight stops.'},{n:'Post-event',d:'15-20 min wait then trade direction.'}]}],quiz:[{q:'US Non-Farm Payrolls kal hai. NIFTY swing long ho. Kya karo?',opts:['Hold — India ke liye irrelevant','Partial exit ya reduce SL tight','Aur add karo','Close completely'],cor:1,exp:'US Jobs = major global mover. Partial exit ya tight stop = sensible event risk management.'}]}
+  ]}
+];
+
+// ─── STATE ─────────────────────────────────────────────────────
+const ST = {
+  course: null,
+  lessonIdx: 0,
+  completed: JSON.parse(localStorage.getItem('tm_done')||'{}'),
+  unlocked: JSON.parse(localStorage.getItem('tm_unlocked')||'{}'),
+  quizAnswered: {}
+};
+const save = () => {
+  localStorage.setItem('tm_done', JSON.stringify(ST.completed));
+  localStorage.setItem('tm_unlocked', JSON.stringify(ST.unlocked));
+};
+
+// ─── HOME ───────────────────────────────────────────────────────
+let currentCat = 'all';
+function initHome() {
+  const cats = ['all','Foundation','Intermediate','Advanced'];
+  const labels = {'all':'All Courses','Foundation':'Foundation','Intermediate':'Intermediate','Advanced':'Advanced'};
+  document.getElementById('catFilter').innerHTML = cats.map(c =>
+    `<button onclick="setCat('${c}',this)" style="font-family:monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+      padding:6px 18px;border-radius:100px;border:1px solid rgba(255,255,255,.1);
+      background:${c===currentCat?'rgba(0,212,170,.1)':'transparent'};
+      color:${c===currentCat?'#00d4aa':'#7e8494'};cursor:pointer;">${labels[c]}</button>`
+  ).join('');
+  renderCards();
+}
+function setCat(c, btn) {
+  currentCat = c;
+  document.querySelectorAll('#catFilter button').forEach(b => {
+    b.style.background='transparent'; b.style.color='#7e8494';
+    b.style.borderColor='rgba(255,255,255,.1)';
+  });
+  btn.style.background='rgba(0,212,170,.1)'; btn.style.color='#00d4aa';
+  btn.style.borderColor='rgba(0,212,170,.25)';
+  renderCards();
+}
+function renderCards() {
+  const filtered = currentCat==='all' ? COURSES : COURSES.filter(c=>c.cat===currentCat);
+  document.getElementById('coursesGrid').innerHTML = filtered.map(c => {
+    const done = Object.keys(ST.completed[c.id]||{}).length;
+    const pct = Math.round(done/c.lessons.length*100);
+    const unlocked = !!ST.unlocked[c.id];
+    return `<div class="card" onclick="openCourse('${c.id}')">
+      <div style="width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,${c.color}20,${c.color2}15);
+        display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;
+        border:1px solid ${c.color}30;">${c.icon}</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        ${c.best?'<span style="font-size:9px;background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.25);padding:2px 8px;border-radius:100px;font-family:monospace;">Bestseller</span>':''}
+        <span style="font-size:9px;background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.2);padding:2px 8px;border-radius:100px;font-family:monospace;">${c.free} Free</span>
+        <span style="font-size:9px;background:rgba(255,255,255,.04);color:#3c4055;border:1px solid rgba(255,255,255,.08);padding:2px 8px;border-radius:100px;font-family:monospace;">${c.level}</span>
+      </div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-sub">${c.sub}</div>
+      <div class="card-meta"><span>📖 ${c.lessons.length} lessons</span><span>⏱ ${c.dur}</span><span style="color:#f59e0b">★ ${c.rating}</span></div>
+      ${done>0?`<div style="margin-bottom:10px;"><div style="height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${c.color},${c.color2});border-radius:2px;"></div></div><div style="font-family:monospace;font-size:9px;color:#3c4055;margin-top:4px;">${done}/${c.lessons.length} complete</div></div>`:''}
+      <div style="font-size:18px;font-weight:900;color:#e4e7f0;margin-bottom:4px;">${unlocked?'✅ Unlocked':'₹'+c.price.toLocaleString('en-IN')}</div>
+      <div style="font-size:11px;color:#3c4055;margin-bottom:10px;">${unlocked?'Full access':'One-time · Lifetime access'}</div>
+      <button class="card-btn" style="background:linear-gradient(135deg,${c.color},${c.color2});color:#000;"
+        onclick="event.stopPropagation();openCourse('${c.id}')">
+        ${done>0?'Continue →':'Start Free →'}
+      </button>
+    </div>`;
+  }).join('');
+}
+initHome();
+
+// ─── OPEN COURSE ──────────────────────────────────────────────
+function openCourse(id) {
+  ST.course = COURSES.find(c=>c.id===id);
+  if(!ST.course) return;
+  ST.lessonIdx = 0;
+  ST.quizAnswered = {};
+  if(!ST.completed[id]) ST.completed[id]={};
+  document.getElementById('home').style.display='none';
+  document.getElementById('courseView').classList.remove('hidden');
+  document.getElementById('courseView').classList.add('visible');
+  document.getElementById('backBtnNav').style.display='flex';
+  buildSidebar();
+  renderLesson(0);
+  window.scrollTo(0,0);
+}
+function showHome() {
+  document.getElementById('courseView').classList.remove('visible');
+  document.getElementById('courseView').classList.add('hidden');
+  document.getElementById('home').style.display='block';
+  document.getElementById('backBtnNav').style.display='none';
+  document.getElementById('navProg').textContent='';
+  ST.quizAnswered={};
+  renderCards();
+  window.scrollTo(0,0);
+}
+
+// ─── SIDEBAR ───────────────────────────────────────────────────
+function buildSidebar() {
+  const c=ST.course;
+  const comp=ST.completed[c.id]||{};
+  const unlocked=!!ST.unlocked[c.id];
+  const done=Object.keys(comp).length;
+  const pct=Math.round(done/c.lessons.length*100);
+  document.getElementById('navProg').textContent=`${done}/${c.lessons.length} complete`;
+  document.getElementById('sidebar').innerHTML=`
+    <div class="sb-header">
+      <div style="font-size:20px;margin-bottom:8px;">${c.icon}</div>
+      <div class="sb-title">${c.title}</div>
+      <div class="sb-prog"><div class="sb-prog-fill" style="width:${pct}%;background:linear-gradient(90deg,${c.color},${c.color2})"></div></div>
+      <div style="font-family:monospace;font-size:9px;color:#3c4055;display:flex;justify-content:space-between;margin-top:4px;">
+        <span>${done}/${c.lessons.length} lessons</span><span>${pct}%</span>
+      </div>
+    </div>
+    ${c.lessons.map((l,i)=>{
+      const locked=!unlocked&&(l.locked||i>=c.free);
+      const isDone=!!comp[`lesson_${i}`];
+      const isActive=i===ST.lessonIdx;
+      return `<div class="sb-item${isActive?' active':''}${locked?' locked':''}"
+        onclick="${locked?`openPaywall()`:`goToLesson(${i})`}">
+        <span class="sb-num">${String(i+1).padStart(2,'0')}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="sb-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.t}</div>
+          <div style="font-size:9px;color:#3c4055;font-family:monospace;">${l.time}${locked?' · 🔒':''}</div>
+        </div>
+        ${locked
+          ? `<span style="font-size:10px;color:#3c4055;">🔒</span>`
+          : `<div style="width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.1);
+              display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;
+              ${isDone?`background:${c.color};border-color:${c.color};color:#000;`:''}">
+              ${isDone?'✓':''}
+            </div>`
+        }
+      </div>`;
+    }).join('')}`;
+}
+function goToLesson(i) {
+  ST.lessonIdx=i; ST.quizAnswered={};
+  buildSidebar(); renderLesson(i); window.scrollTo(0,0);
+}
+
+// ─── RENDER LESSON ─────────────────────────────────────────────
+function renderLesson(idx) {
+  const c=ST.course;
+  const l=c.lessons[idx];
+  const unlocked=!!ST.unlocked[c.id];
+  const locked=!unlocked&&(l.locked||idx>=c.free);
+  if(locked){ renderLocked(l,c); return; }
+  const isDone=!!(ST.completed[c.id]||{})[`lesson_${idx}`];
+  let h='';
+  h+=`<button class="back-btn" onclick="showHome()">← All Courses</button>`;
+  h+=`<div class="lesson-num" style="color:${c.color}">Lesson ${String(idx+1).padStart(2,'0')} of ${c.lessons.length}</div>`;
+  h+=`<div class="lesson-title">${l.t}${idx<c.free?`<span class="free-pill">FREE</span>`:''}</div>`;
+  h+=`<div class="lesson-time">⏱ ${l.time}</div>`;
+  if(isDone) h+=`<div style="background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.15);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-family:monospace;font-size:11px;color:#00d4aa;">✅ Completed</div>`;
+  h+=`<div class="script-box"><div class="script-label">📝 Video Script / Notes</div><div class="script-text">${esc(l.script)}</div></div>`;
+  h+=`<div class="kp-box"><div class="kp-label">Key Takeaways</div>${(l.kp||[]).map(k=>`<div class="kp-item"><div class="kp-dot" style="background:${c.color}"></div><span>${k}</span></div>`).join('')}</div>`;
+  h+=(l.content||[]).map(b=>block(b,c.color)).join('');
+  if(l.quiz&&l.quiz.length) {
+    h+=`<div class="quiz-box"><div class="quiz-label">🎯 Quick Quiz</div>`;
+    l.quiz.forEach((q,qi)=>{
+      const qk=`${c.id}_${idx}_${qi}`;
+      const ans=ST.quizAnswered[qk];
+      h+=`<div class="quiz-q">${q.q}</div><div>`;
+      (q.opts||[]).forEach((o,oi)=>{
+        const cls=ans!==undefined?(oi===q.cor?'correct':oi===ans?'wrong':'dim'):'';
+        h+=`<div class="quiz-opt ${cls}" onclick="answerQ('${qk}',${oi},${q.cor},'${encodeURIComponent(q.exp||'')}')">
+          <div class="quiz-letter">${['A','B','C','D'][oi]}</div>${o}</div>`;
+      });
+      h+=`</div><div class="quiz-exp${ans!==undefined?' show':''}" id="qe_${qk}">${ans!==undefined?(ans===q.cor?'✓ Sahi! ':'✗ Galat. ')+decodeURIComponent(q.exp||''):''}</div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`<div class="lesson-footer">
+    <button class="foot-btn prev" onclick="prevL()" ${idx===0?'disabled':''}>← Prev</button>
+    <div style="display:flex;gap:10px;">
+      ${!isDone?`<button class="mark-btn" onclick="markDone(${idx})" style="background:linear-gradient(135deg,${c.color},${c.color2})">Mark Complete ✓</button>`:''}
+      ${idx<c.lessons.length-1
+        ?`<button class="foot-btn next" onclick="nextL()">Next →</button>`
+        :`<button class="foot-btn next" onclick="showHome()">Back to Courses 🏠</button>`}
+    </div>
+  </div>`;
+  document.getElementById('lessonArea').innerHTML=h;
+}
+function renderLocked(l,c) {
+  document.getElementById('lessonArea').innerHTML=`
+    <button class="back-btn" onclick="showHome()">← All Courses</button>
+    <div class="locked-screen">
+      <div class="lock-icon">🔐</div>
+      <div class="lock-title">${l.t}</div>
+      <div class="lock-sub">Ye lesson premium hai. Full course unlock karo — saare ${ST.course.lessons.length} lessons, scripts, quizzes, aur certificate ke saath.</div>
+      <button onclick="openPaywall()" style="font-size:15px;font-weight:900;padding:16px 40px;border-radius:12px;border:none;cursor:pointer;
+        background:linear-gradient(135deg,${c.color},${c.color2});color:#000;">
+        🔓 Unlock Full Course — ₹${c.price.toLocaleString('en-IN')}
+      </button>
+      <div style="margin-top:14px;font-family:monospace;font-size:10px;color:#3c4055;">7-day money back guarantee · Lifetime access</div>
+    </div>`;
+}
+function block(b, clr) {
+  if(b.t==='concept') return `<div class="concept-box"><div class="concept-label">${b.l||''}</div><div class="concept-text">${b.x||''}</div></div>`;
+  if(b.t==='h') return `<div class="section-h">${b.x}</div>`;
+  if(b.t==='rules') return `<div class="rule-box"><div class="rule-label">${b.l||'Rules'}</div>${(b.items||[]).map(i=>`<div class="rule-item"><span class="rule-arr">→</span><div><b>${i.n}: </b>${i.d}</div></div>`).join('')}</div>`;
+  if(b.t==='warn') return `<div class="warn-box"><div class="warn-label">${b.l||'Warning'}</div><div class="warn-text">${b.x||''}</div></div>`;
+  if(b.t==='pat') return `<div class="pattern-card"><div class="pat-name">${b.n}</div><div class="pat-desc">${b.d}</div><div class="pat-where">📍 ${b.w||''}</div><div class="pat-str"><span style="font-size:9px;color:#3c4055;">Reliability</span><div class="str-bar"><div class="str-fill" style="width:${b.s||70}%"></div></div><span class="str-num">${b.s||70}%</span></div></div>`;
+  return '';
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────────
+function answerQ(qk,selected,correct,expEnc) {
+  if(ST.quizAnswered[qk]!==undefined) return;
+  ST.quizAnswered[qk]=selected;
+  document.querySelectorAll('.quiz-opt').forEach((o,i)=>{
+    o.onclick=null;
+    if(i===correct) o.classList.add('correct');
+    else if(i===selected&&selected!==correct) o.classList.add('wrong');
+    else o.classList.add('dim');
+  });
+  const fb=document.getElementById(`qe_${qk}`);
+  if(fb){fb.innerHTML=(selected===correct?'✓ Sahi! ':'✗ Galat. ')+decodeURIComponent(expEnc);fb.classList.add('show');}
+}
+
+// ─── NAV ────────────────────────────────────────────────────────
+function markDone(idx) {
+  const cid=ST.course.id;
+  ST.completed[cid][`lesson_${idx}`]=true;
+  save(); buildSidebar(); renderLesson(idx);
+  toast('Lesson complete! 🎉');
+}
+function nextL() {
+  const c=ST.course;
+  const next=ST.lessonIdx+1;
+  if(next>=c.lessons.length) return;
+  const l=c.lessons[next];
+  const locked=!ST.unlocked[c.id]&&(l.locked||next>=c.free);
+  if(locked){openPaywall();return;}
+  ST.lessonIdx=next; ST.quizAnswered={};
+  buildSidebar(); renderLesson(next); window.scrollTo(0,0);
+}
+function prevL() {
+  if(ST.lessonIdx<=0) return;
+  ST.lessonIdx--; ST.quizAnswered={};
+  buildSidebar(); renderLesson(ST.lessonIdx); window.scrollTo(0,0);
+}
+
+// ─── PAYWALL ────────────────────────────────────────────────────
+function openPaywall() {
+  const c=ST.course;
+  document.getElementById('pwHead').style.background=`linear-gradient(135deg,${c.color}20,${c.color2}10)`;
+  document.getElementById('pwCourse').textContent=c.title;
+  document.getElementById('pwTitle').textContent=`${c.title} — Full Course`;
+  document.getElementById('pwSub').textContent=`${c.free} free lessons available. Baaki ${c.lessons.length-c.free} lessons ke liye unlock karo.`;
+  document.getElementById('pwPrice').textContent=`₹${c.price.toLocaleString('en-IN')}`;
+  document.getElementById('pwOrig').textContent=`₹25,000`;
+  document.getElementById('pwFeats').innerHTML=[
+    `${c.lessons.length} complete lessons (${c.dur})`,
+    `Video scripts + detailed notes`,
+    `${c.lessons.length*2}+ quiz questions with explanations`,
+    `Lifetime access — all future updates free`,
+    `Course completion certificate`
+  ].map(f=>`<div class="pw-feat"><div class="pw-feat-icon" style="color:${c.color}">✅</div><span>${f}</span></div>`).join('');
+  document.getElementById('pwCta').style.background=`linear-gradient(135deg,${c.color},${c.color2})`;
+  document.getElementById('pwCta').style.color='#000';
+  document.getElementById('pwCta').textContent=`🚀 Unlock — ₹${c.price.toLocaleString('en-IN')}`;
+  document.getElementById('pwCta').onclick=()=>processPayment(c.id);
+  document.getElementById('pwOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function openBundlePaywall() {
+  document.getElementById('pwHead').style.background='linear-gradient(135deg,rgba(245,158,11,.2),rgba(251,146,60,.1))';
+  document.getElementById('pwCourse').textContent='🎓 ALL ACCESS BUNDLE';
+  document.getElementById('pwTitle').textContent='Saare 8 Courses — One Price';
+  document.getElementById('pwSub').textContent='Price Action, SMC, Options, Algo, Scalping, Swing, Psychology, Macro — sab kuch.';
+  document.getElementById('pwPrice').textContent='₹49,999';
+  document.getElementById('pwOrig').textContent='₹1,20,000';
+  document.getElementById('pwFeats').innerHTML=[
+    '8 complete courses (65+ lessons)',
+    '5+ hours of structured content',
+    '130+ quizzes with explanations',
+    'Lifetime access — all future courses',
+    'Save ₹70,001 vs buying individually'
+  ].map(f=>`<div class="pw-feat"><div class="pw-feat-icon" style="color:#f59e0b">✅</div><span>${f}</span></div>`).join('');
+  document.getElementById('pwCta').style.background='linear-gradient(135deg,#f59e0b,#fb923c)';
+  document.getElementById('pwCta').style.color='#000';
+  document.getElementById('pwCta').textContent='🚀 Get All Access — ₹49,999';
+  document.getElementById('pwCta').onclick=()=>processPayment('bundle');
+  document.getElementById('pwOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closePW() {
+  document.getElementById('pwOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('pwOverlay').onclick=(e)=>{if(e.target===document.getElementById('pwOverlay'))closePW();};
+
+// ── RAZORPAY CHECKOUT ─────────────────────────────────────────
+(function loadRzp(){
+  if(document.getElementById('rzp-script')) return;
+  const s=document.createElement('script');
+  s.id='rzp-script';
+  s.src='https://checkout.razorpay.com/v1/checkout.js';
+  s.async=true; document.head.appendChild(s);
+})();
+
+const COURSE_PRICES = {
+  pa:15000, smc:15000, options:15000, scalping:15000,
+  psychology:15000, swing:15000, algo:15000, macro:15000,
+  bundle:49999
+};
+
+async function processPayment(id) {
+  const c = id==='bundle' ? null : COURSES.find(c=>c.id===id);
+  const amountINR = COURSE_PRICES[id] || 15000;
+  const amount = amountINR * 100; // paise
+  const name = id==='bundle' ? 'All Access Bundle' : (c?.title || id);
+
+  closePW();
+
+  try {
+    // STEP 1: Create order
+    const res = await fetch('/api/create-order', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount, currency:'INR',
+        receipt:`tm_acad_${id}_${Date.now()}`,
+        notes:{ course:id } })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Failed to create order');
+
+    // STEP 2: Open Razorpay modal
+    const opts = {
+      key: 'rzp_test_Sl16kdPPjAeepn',
+      amount: data.amount,
+      currency: data.currency,
+      name: 'TradeMetrix Academy',
+      description: name,
+      order_id: data.order_id,
+      theme: { color:'#00d4aa' },
+      handler: async function(response) {
+        // STEP 3: Verify
+        try {
+          const vRes = await fetch('/api/verify-payment', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id:   response.razorpay_order_id,
+              razorpay_signature:  response.razorpay_signature,
+            })
+          });
+          const vData = await vRes.json();
+          if(!vRes.ok) throw new Error(vData.error || 'Verification failed');
+
+          // ✅ Unlock course
+          if(id==='bundle') COURSES.forEach(c=>ST.unlocked[c.id]=true);
+          else ST.unlocked[id]=true;
+          save();
+          if(ST.course){ buildSidebar(); renderLesson(ST.lessonIdx); }
+          renderCards();
+          toast('✅ Unlocked! Full access granted. Enjoy the course!');
+        } catch(err) {
+          toast('⚠️ Payment received but verification failed. Contact: support@trademetrix.tech');
+        }
+      },
+      modal: { ondismiss: function(){ toast('Payment cancelled.'); } },
+    };
+
+    const rzp = new window.Razorpay(opts);
+    rzp.on('payment.failed', function(resp){
+      toast('❌ ' + (resp?.error?.description || 'Payment failed. Try again.'));
+    });
+    rzp.open();
+
+  } catch(err) {
+    toast('❌ ' + (err.message || 'Something went wrong. Try again.'));
+  }
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePW();});
+</script>
+</body>
+</html>
